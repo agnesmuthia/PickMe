@@ -1,0 +1,15 @@
+{
+	"$schema": "https://schemas.wp.org/trunk/block.json",
+	"apiVersion": 3,
+	"name": "pickme/disclosure",
+	"title": "Pengungkapan afiliasi",
+	"description": "Kalimat bahwa halaman memuat tautan afiliasi.",
+	"category": "pickme",
+	"icon": "info-outline",
+	"textdomain": "pickme-core",
+	"attributes": {},
+	"usesContext": [ "postId" ],
+	"supports": { "html": false, "align": [ "wide" ], "spacing": { "margin": true } },
+	"editorScript": "pickme-blocks",
+	"style": "pickme-blocks"
+}

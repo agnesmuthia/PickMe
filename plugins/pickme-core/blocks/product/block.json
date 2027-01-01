@@ -1,0 +1,15 @@
+{
+	"$schema": "https://schemas.wp.org/trunk/block.json",
+	"apiVersion": 3,
+	"name": "pickme/product",
+	"title": "Kotak produk",
+	"description": "Satu produk dengan harga, putusan, dan tombol toko.",
+	"category": "pickme",
+	"icon": "products",
+	"textdomain": "pickme-core",
+	"attributes": { "productId": { "type": "integer", "default": 0 } },
+	"usesContext": [ "postId" ],
+	"supports": { "html": false, "align": [ "wide" ], "spacing": { "margin": true } },
+	"editorScript": "pickme-blocks",
+	"style": "pickme-blocks"
+}

@@ -1,0 +1,15 @@
+{
+	"$schema": "https://schemas.wp.org/trunk/block.json",
+	"apiVersion": 3,
+	"name": "pickme/compare",
+	"title": "Tabel perbandingan",
+	"description": "Membandingkan 2 sampai 4 produk.",
+	"category": "pickme",
+	"icon": "columns",
+	"textdomain": "pickme-core",
+	"attributes": { "productIds": { "type": "array", "items": { "type": "integer" }, "default": [] } },
+	"usesContext": [ "postId" ],
+	"supports": { "html": false, "align": [ "wide" ], "spacing": { "margin": true } },
+	"editorScript": "pickme-blocks",
+	"style": "pickme-blocks"
+}
