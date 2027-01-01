@@ -33,7 +33,7 @@ if ( '' !== get_privacy_policy_url() ) {
 		<?php foreach ( array( 'Jelajahi' => $explore, 'PickMe' => $about ) as $title => $links ) : ?>
 		<nav aria-label="<?php echo esc_attr( $title ); ?>"><p class="pm-footer__title"><?php echo esc_html( $title ); ?></p><ul><?php foreach ( $links as $label => $url ) { echo '<li><a href="' . esc_url( $url ) . '">' . esc_html( $label ) . '</a></li>'; } ?></ul></nav>
 		<?php endforeach; ?>
-		<div><p class="pm-footer__title">Tentang link affiliate</p><p>Sebagian link di situs ini adalah link affiliate. Kalau kamu membeli lewat link tersebut, kami bisa mendapat komisi tanpa biaya tambahan untukmu.</p></div>
+		<div><p class="pm-footer__title">Belanja lebih yakin</p><p>Bandingkan pilihan berdampingan, baca produk ini cocok untuk siapa dan kapan sebaiknya dilewati, lalu lihat kapan harganya terakhir dicek.</p></div>
 	</div>
-	<p class="pm-footer__end">Find Better. Choose Smarter.</p>
+	<div class="pm-footer__end"><p>Find Better. Choose Smarter.</p><p class="pm-footer__fine">Sebagian tombol adalah tautan afiliasi. Kami bisa menerima komisi tanpa biaya tambahan untukmu.</p></div>
 </div>

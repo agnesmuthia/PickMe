@@ -11,7 +11,7 @@ $points = array(
 	array( 'Harga selalu ada tanggalnya', 'Kamu tahu kapan harga terakhir kami cek, jadi tidak tertipu harga lama.' ),
 	array( 'Yang belum pasti kami tandai', 'Spesifikasi tanpa sumber ditulis “Belum diverifikasi”, tidak ditebak.' ),
 	array( 'Kami juga bilang kapan melewatinya', 'Kamu akan menemukan “Lewati kalau” di samping “Pilih kalau”, bukan hanya pujian.' ),
-	array( 'Link affiliate kami sebutkan', 'Kami bisa mendapat komisi dari pembelianmu, tanpa biaya tambahan untukmu.' ),
+	array( 'Pilihan sesuai kebutuhanmu', 'Kamu melihat produk ini cocok untuk siapa, jadi tidak perlu menebak sendiri.' ),
 );
 ?>
 <section class="pm-sec pm-sec--teal pm-split">
