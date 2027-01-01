@@ -93,6 +93,7 @@ body{overflow-x:clip;-webkit-font-smoothing:antialiased}
 .pm-cats__icon{flex:none;display:grid;place-items:center;width:68px;height:68px;border-radius:50%}.pm-cats__icon svg{width:30px;height:30px}
 .pm-cats__name{display:block;font-size:.9375rem;font-weight:700;line-height:1.35}.pm-cats a:hover .pm-cats__name,.pm-card__title a:hover,.pm-rows a:hover strong,.pm-popular a:hover{color:var(--blue)}
 .pm-cats__text{display:none}
+.pm-cats:not(:has(li:nth-child(5))){grid-template-columns:repeat(auto-fit,minmax(min(100%,240px),1fr))}.pm-cats:not(:has(li:nth-child(5))) a{flex-direction:row;gap:16px;padding:18px 20px;background:var(--white);text-align:left}.pm-cats:not(:has(li:nth-child(5))) .pm-cats__name{font-size:1.0625rem}
 
 /* Gambar dan kartu */
 .pm-thumb{position:relative;display:grid;place-items:center;aspect-ratio:1;border-radius:20px;background:var(--blue-soft);overflow:hidden}
@@ -103,7 +104,7 @@ body{overflow-x:clip;-webkit-font-smoothing:antialiased}
 .pm-thumb .pm-badge{position:absolute;left:12px;top:12px}
 .pm-grid,.wp-block-post-template.pm-grid{display:grid;gap:40px 28px;margin:0;padding:0;list-style:none}
 .pm-grid--3{grid-template-columns:repeat(3,minmax(0,1fr))}.pm-grid--4{grid-template-columns:repeat(4,minmax(0,1fr))}
-.pm-grid>li{margin:0}
+.pm-grid>li{margin:0}.pm-grid>li>.pm-card--product{height:100%}
 .pm-card{position:relative;display:flex;flex-direction:column;gap:14px}
 .pm-card__body{display:flex;flex-direction:column;gap:4px}
 .pm-card__body>*{margin:0}
@@ -243,7 +244,7 @@ body{overflow-x:clip;-webkit-font-smoothing:antialiased}
 @media (max-width:640px){
 .pm-sec{gap:24px}
 .pm-cats{grid-template-columns:repeat(3,minmax(0,1fr));gap:4px}.pm-cats a{gap:8px;padding:12px 4px}.pm-cats__icon{width:56px;height:56px}.pm-cats__icon svg{width:26px;height:26px}.pm-cats__name{font-size:.8125rem}
-.pm-found .pm-grid{grid-template-columns:minmax(0,1fr)}.pm-doors li{display:grid;grid-template-columns:118px minmax(0,1fr)}.pm-main .pm-doors img{height:100%;aspect-ratio:auto}.pm-doors div{padding:16px 18px}.pm-promise{grid-template-columns:minmax(0,1fr);gap:20px}
+.pm-finder__needs{gap:6px}.pm-finder__needs span{gap:6px;padding:0 11px 0 9px;font-size:.875rem}.pm-found .pm-grid{grid-template-columns:minmax(0,1fr)}.pm-doors li{display:grid;grid-template-columns:118px minmax(0,1fr)}.pm-main .pm-doors img{height:100%;aspect-ratio:auto}.pm-doors div{padding:16px 18px}.pm-promise{grid-template-columns:minmax(0,1fr);gap:20px}
 .pm-card--product .pm-card__body{padding:12px}.pm-grid--4 .pm-card--product .pm-verdict .pm-dot{display:none}.pm-card--product .pm-verdict--skip{display:none}
 .pm-grid,.wp-block-post-template.pm-grid{gap:28px 14px}
 .pm-grid--3{grid-template-columns:minmax(0,1fr);gap:20px!important}.pm-grid--3 .pm-card{display:grid;grid-template-columns:112px minmax(0,1fr);gap:16px}.pm-grid--3 .pm-thumb{aspect-ratio:1;align-self:start}.pm-grid--3 .pm-card__text{display:none}.pm-grid--3 .pm-card__title{font-size:1.125rem}.pm-grid--3 .pm-thumb .pm-badge{left:6px;top:6px;font-size:.6875rem;padding:2px 7px}

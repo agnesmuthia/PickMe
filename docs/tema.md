@@ -1,6 +1,6 @@
 # Memasang tema PickMe di LocalWP
 
-**Tujuan.** Menampilkan desain PickMe di `pickme.local`. Kebutuhan: WordPress 7.0 ke atas dan PHP 8.2 ke atas, jadi tema ini bisa dipasang sebelum PHP dinaikkan.
+**Tujuan.** Menampilkan desain PickMe di `pickme.local`. Kebutuhan: WordPress 7.0 ke atas dan PHP 8.2 ke atas, jadi tema ini bisa dipasang sebelum PHP dinaikkan. Plugin Pickme Core butuh PHP 8.3 ke atas.
 
 ## Memasang
 

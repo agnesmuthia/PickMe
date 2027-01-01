@@ -26,7 +26,7 @@ $results = ! is_front_page() && $ask['submitted'] ? finder_results() : array();
 			<label for="<?php echo esc_attr( $uid ); ?>-k">Saya mencari</label>
 			<select id="<?php echo esc_attr( $uid ); ?>-k" name="pm_kategori"><option value="">semua kategori</option><?php foreach ( $terms as $term ) { echo '<option value="' . esc_attr( $term->slug ) . '"' . selected( $ask['category'], $term->term_id, false ) . '>' . esc_html( $term->name ) . '</option>'; } ?></select>
 			<label for="<?php echo esc_attr( $uid ); ?>-m">dengan anggaran</label>
-			<select id="<?php echo esc_attr( $uid ); ?>-m" name="pm_anggaran"><?php foreach ( $budgets as $amount => $label ) { echo '<option value="' . (int) $amount . '"' . selected( $ask['submitted'] ? $ask['budget'] : 0, $amount, false ) . '>' . esc_html( $label ) . '</option>'; } ?></select>
+			<select id="<?php echo esc_attr( $uid ); ?>-m" name="pm_anggaran"><?php foreach ( $budgets as $amount => $label ) { echo '<option value="' . (int) $amount . '"' . selected( $ask['submitted'] ? $ask['budget'] : 0, $amount, false ) . '>' . esc_html( lcfirst( (string) $label ) ) . '</option>'; } ?></select>
 		</p>
 		<?php if ( $needs ) : ?>
 		<fieldset class="pm-finder__needs"><legend>Yang penting buat saya</legend><?php foreach ( $needs as $need ) { echo '<label><input type="checkbox" name="pm_butuh[]" value="' . esc_attr( $need->slug ) . '"' . checked( in_array( $need->term_id, $ask['needs'], true ), true, false ) . '><span>' . esc_html( $need->name ) . '</span></label>'; } ?></fieldset>
