@@ -1,0 +1,19 @@
+# Repo ini adalah folder wp-content. Semua diabaikan kecuali kode PickMe.
+/*
+!/.gitignore
+!/README.md
+!/CHANGELOG.md
+!/docs/
+!/themes/
+!/plugins/
+/themes/*
+!/themes/pickme/
+/plugins/*
+!/plugins/pickme-core/
+
+.DS_Store
+node_modules/
+*.log
+*.sql
+*.zip
+.env*
