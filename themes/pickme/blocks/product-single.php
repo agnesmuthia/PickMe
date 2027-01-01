@@ -22,7 +22,7 @@ $posts        = product_post_ids( $product->id, 3 );
 $body         = trim( (string) apply_filters( 'the_content', get_post_field( 'post_content', $product->id ) ) ); // phpcs:ignore WordPress.NamingConventions
 ?>
 <section class="pm-sec pm-product">
-	<div class="pm-product__media"><div class="pm-thumb pm-tone-blue"><?php echo thumb( $product->id, 'large', $product->name, true ) . sample_badge( $product ); ?></div></div>
+	<div class="pm-product__media"><div class="pm-thumb"><?php echo thumb( $product->id, 'large', $product->name, true ) . sample_badge( $product ); ?></div></div>
 	<div class="pm-product__info">
 		<div><?php echo '' !== $product->brand ? '<p class="pm-product__brand">' . esc_html( $product->brand ) . '</p>' : ''; ?><h1><?php echo esc_html( $product->name ); ?></h1></div>
 		<?php echo '' !== $product->summary ? '<p class="pm-product__summary">' . esc_html( $product->summary ) . '</p>' : ''; ?>

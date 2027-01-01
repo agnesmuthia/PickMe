@@ -87,12 +87,18 @@ function filtered_category(): ?\WP_Term {
 add_filter(
 	'get_the_archive_title',
 	static function ( string $title ): string {
-		$term = is_post_type_archive( PRODUCT ) ? filtered_category() : null;
-		return $term ? $title . ': ' . esc_html( $term->name ) : $title;
+		if ( ! is_post_type_archive( PRODUCT ) ) {
+			return $title;
+		}
+		$term = filtered_category();
+		if ( finder_request()['submitted'] ) {
+			return 'Semua produk';
+		}
+		return $term ? esc_html( $term->name ) : $title;
 	}
 );
 
-// Perbandingan rakitan pengunjung tidak diindeks, agar Google tidak menemui ribuan alamat mirip.
+// Perbandingan rakitan dan hasil saringan pengunjung tidak diindeks, agar Google tidak menemui ribuan alamat mirip.
 add_filter(
 	'wp_robots',
 	static fn ( array $robots ): array => is_custom_compare() ? array( 'noindex' => true, 'follow' => true ) : $robots
@@ -103,7 +109,7 @@ add_filter(
 );
 
 function is_custom_compare(): bool {
-	return is_page( 'perbandingan' ) && isset( $_GET['produk'] ); // phpcs:ignore WordPress.Security.NonceVerification
+	return ( is_page( 'perbandingan' ) && isset( $_GET['produk'] ) ) || ( is_post_type_archive( PRODUCT ) && ( finder_request()['submitted'] || filtered_category() ) ); // phpcs:ignore WordPress.Security.NonceVerification
 }
 
 // Formulir perbandingan mengirim produk[]; ubah menjadi alamat rapi ?produk=slug-a,slug-b.

@@ -14,7 +14,7 @@ if ( ! $term instanceof \WP_Term ) {
 $image    = (int) get_term_meta( $term->term_id, 'pickme_image_id', true );
 $children = child_categories( $term );
 ?>
-<section class="pm-sec pm-sec--navy pm-cathead">
+<section class="pm-sec pm-sec--soft pm-cathead">
 	<div>
 		<h1 class="pm-h1"><?php echo esc_html( $term->name ); ?></h1>
 		<?php echo '' !== $term->description ? '<p class="pm-lead">' . esc_html( $term->description ) . '</p>' : ''; ?>

@@ -35,7 +35,7 @@ if ( 'kartu' === $style ) :
 	<div class="pm-grid pm-grid--3"><?php echo implode( '', array_map( article_card( ... ), $ids, array_keys( $ids ) ) ); ?></div>
 </section>
 <?php elseif ( 'daftar' === $style ) : ?>
-<section class="pm-sec pm-sec--teal pm-split">
+<section class="pm-sec pm-split">
 	<div><h2 class="pm-h2"><?php echo esc_html( $a['judul'] ); ?></h2><p class="pm-lead">Panduan belanja PickMe menjelaskan istilah teknis dengan bahasa sehari-hari.</p></div>
 	<ul class="pm-rows">
 		<?php foreach ( $ids as $id ) : ?>

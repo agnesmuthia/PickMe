@@ -37,7 +37,7 @@ $table = array(
 );
 $has_same = in_array( true, array_column( $table, 'same' ), true );
 ?>
-<section class="pm-sec pm-sec--navy pm-comparehead">
+<section class="pm-sec pm-sec--soft pm-comparehead">
 	<h1 class="pm-h1"><?php echo $count > 1 ? esc_html( implode( ' vs ', array_map( static fn ( Product $p ): string => $p->name, $products ) ) ) : 'Bandingkan produk sebelum memilih'; ?></h1>
 	<?php if ( $products ) : ?>
 	<ul class="pm-slots">

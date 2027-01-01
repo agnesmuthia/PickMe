@@ -7,43 +7,27 @@ namespace PickMe\Theme;
 
 defined( 'ABSPATH' ) || exit;
 
-$uid  = wp_unique_id( 'pm-hero-' );
-$opts = array();
-foreach ( array( 1, 2, 3 ) as $n ) {
-	if ( '' !== trim( $a[ "label$n" ] ) ) {
-		$opts[] = array(
-			'label' => $a[ "label$n" ],
-			'url'   => $a[ "url$n" ] ?: add_query_arg( 's', rawurlencode( $a[ "label$n" ] ), home_url( '/' ) ),
-			'img'   => $a[ "gambar$n" ],
-		);
-	}
-}
+$uid   = wp_unique_id( 'pm-hero-' );
+$ideas = array_filter( array_map( trim( ... ), array( $a['label1'], $a['label2'], $a['label3'] ) ) );
+$photo = $a['foto'] ? wp_get_attachment_image( (int) $a['foto'], 'full', false, array( 'class' => 'pm-hero__photo', 'alt' => '', 'loading' => 'eager', 'fetchpriority' => 'high', 'sizes' => '100vw' ) ) : '';
 ?>
 <section class="pm-hero">
+	<?php if ( '' !== $photo ) : ?>
+		<?php echo $photo; // phpcs:ignore WordPress.Security.EscapeOutput ?>
+	<?php else : ?>
+	<picture><source media="(max-width:900px)" srcset="<?php echo asset( 'img/hero-hp.webp' ); ?>" width="900" height="829"><img class="pm-hero__photo" src="<?php echo asset( 'img/hero.webp' ); ?>" width="1920" height="1080" alt="" fetchpriority="high"></picture>
+	<?php endif; ?>
 	<div class="pm-hero__text">
 		<h1><?php echo esc_html( $a['judul'] ); ?></h1>
 		<p><?php echo esc_html( $a['teks'] ); ?></p>
-		<form class="pm-search" role="search" method="get" action="<?php echo esc_url( home_url( '/' ) ); ?>">
-			<label for="<?php echo esc_attr( $uid ); ?>-s">Kamu sedang mencari apa?</label>
-			<input id="<?php echo esc_attr( $uid ); ?>-s" type="search" name="s" placeholder="Misalnya laptop untuk kuliah" required>
-			<button class="pm-btn pm-btn--blue" type="submit"><?php echo icon( 'search', 20 ); ?> Cari</button>
+		<form class="pm-bigsearch" role="search" method="get" action="<?php echo esc_url( home_url( '/' ) ); ?>">
+			<label class="screen-reader-text" for="<?php echo esc_attr( $uid ); ?>">Cari produk atau panduan</label>
+			<?php echo icon( 'search', 22 ); ?>
+			<input id="<?php echo esc_attr( $uid ); ?>" type="search" name="s" placeholder="Kamu sedang mencari apa?" required>
+			<button class="pm-btn pm-btn--blue" type="submit">Cari</button>
 		</form>
+		<?php if ( $ideas ) : ?>
+		<p class="pm-hero__ideas"><span>Misalnya</span><?php foreach ( $ideas as $idea ) { echo ' <a href="' . esc_url( add_query_arg( 's', rawurlencode( $idea ), home_url( '/' ) ) ) . '">' . esc_html( $idea ) . '</a>'; } ?></p>
+		<?php endif; ?>
 	</div>
-	<?php if ( $opts ) : ?>
-	<fieldset class="pm-pick">
-		<legend class="screen-reader-text">Contoh kebutuhan</legend>
-		<div class="pm-pick__stem" aria-hidden="true"></div>
-		<div class="pm-pick__ring" aria-hidden="true"><span></span></div>
-		<div class="pm-pick__options">
-			<?php foreach ( $opts as $i => $opt ) : ?>
-			<div class="pm-pick__option">
-				<input type="radio" name="<?php echo esc_attr( $uid ); ?>" id="<?php echo esc_attr( "$uid-$i" ); ?>" <?php checked( 0, $i ); ?>>
-				<label for="<?php echo esc_attr( "$uid-$i" ); ?>"><?php echo esc_html( $opt['label'] ); ?></label>
-				<img class="pm-pick__img" src="<?php echo asset( 'img/' . sanitize_key( $opt['img'] ) . '.svg' ); ?>" width="400" height="400" alt="" <?php echo 0 === $i ? 'fetchpriority="high"' : 'loading="lazy"'; ?>>
-				<a href="<?php echo esc_url( $opt['url'] ); ?>">Lihat pilihannya <?php echo icon( 'arrow', 18 ); ?></a>
-			</div>
-			<?php endforeach; ?>
-		</div>
-	</fieldset>
-	<?php endif; ?>
 </section>

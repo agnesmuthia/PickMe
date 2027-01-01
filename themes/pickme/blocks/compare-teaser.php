@@ -22,13 +22,13 @@ if ( ! $pair ) {
 	return;
 }
 ?>
-<section class="pm-sec pm-sec--navy">
+<section class="pm-sec pm-sec--white">
 	<?php echo section_head( $a['judul'], 'Lihat perbedaannya berdampingan, lalu pilih yang sesuai dengan kebiasaanmu.' ); ?>
 	<div class="pm-versus">
 		<?php foreach ( $pair as $i => $product ) : ?>
 			<?php echo $i ? '<span class="pm-versus__vs">vs</span>' : ''; ?>
-		<div><div class="pm-thumb pm-tone-<?php echo tone( $i ); ?>"><?php echo thumb( $product->id ); ?></div><h3><?php echo esc_html( $product->name ); ?></h3><p class="pm-verdict"><?php echo dot(); ?><span>Pilih ini kalau <?php echo esc_html( $product->pick_if ); ?></span></p></div>
+		<div><div class="pm-thumb"><?php echo thumb( $product->id ); ?></div><h3><?php echo esc_html( $product->name ); ?></h3><p class="pm-verdict"><?php echo dot(); ?><span>Pilih ini kalau <?php echo esc_html( $product->pick_if ); ?></span></p></div>
 		<?php endforeach; ?>
 	</div>
-	<div><a class="pm-btn pm-btn--light" href="<?php echo esc_url( compare_url( $pair ) ); ?>">Buka perbandingan lengkap <?php echo icon( 'arrow', 20 ); ?></a></div>
+	<div><a class="pm-btn pm-btn--blue" href="<?php echo esc_url( compare_url( $pair ) ); ?>">Buka perbandingan lengkap <?php echo icon( 'arrow', 20 ); ?></a></div>
 </section>

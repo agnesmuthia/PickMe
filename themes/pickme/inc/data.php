@@ -180,6 +180,34 @@ function product_ids( array $args = array() ): array {
 	);
 }
 
+/** @return list<\WP_Term> Kebutuhan yang sudah punya produk, untuk "Cari yang cocok untukmu". */
+function finder_needs(): array {
+	return function_exists( 'pickme_core_get_needs' ) ? array_values( array_filter( (array) pickme_core_get_needs(), static fn ( $t ): bool => $t instanceof \WP_Term ) ) : array();
+}
+
+/** @return array<int, string> Batas harga => tulisan. */
+function finder_budgets(): array {
+	return function_exists( 'pickme_core_get_budgets' ) ? array_column( (array) pickme_core_get_budgets(), 'label', 'max' ) : array();
+}
+
+/** @return array{category: int, needs: list<int>, budget: int, submitted: bool} */
+function finder_request(): array {
+	static $request = null;
+	return $request ??= ( function_exists( 'pickme_core_get_finder_request' ) ? (array) pickme_core_get_finder_request() : array() ) + array( 'category' => 0, 'needs' => array(), 'budget' => 0, 'submitted' => false );
+}
+
+/** @return list<array{product: Product, matches: list<string>, misses: list<string>, in_budget: ?bool}> */
+function finder_results( int $limit = 3 ): array {
+	$out = array();
+	foreach ( function_exists( 'pickme_core_find_products' ) ? (array) pickme_core_find_products( finder_request(), $limit ) : array() as $row ) {
+		$product = Product::find( (int) ( $row['id'] ?? 0 ) );
+		if ( $product ) {
+			$out[] = array( 'product' => $product, 'matches' => (array) ( $row['matches'] ?? array() ), 'misses' => (array) ( $row['misses'] ?? array() ), 'in_budget' => $row['in_budget'] ?? null );
+		}
+	}
+	return $out;
+}
+
 /** @return list<\WP_Term> Kategori utama yang aktif, sesuai urutan dari dashboard. */
 function active_categories(): array {
 	return function_exists( 'pickme_core_get_categories' ) ? array_values( pickme_core_get_categories( true ) ) : array();

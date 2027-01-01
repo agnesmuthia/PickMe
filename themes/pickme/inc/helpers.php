@@ -104,7 +104,7 @@ function price( ?Offer $offer ): string {
  * Tombol ke toko. Tautan asli dipakai apa adanya, sesuai aturan affiliate.
  * Nama toko atau marketplace sengaja tidak ditulis di tombol.
  */
-function shop_button( Product $product, string $placement, string $label = 'Cek harga di toko' ): string {
+function shop_button( Product $product, string $placement, string $label = 'Cek harga di toko', bool $arrow = true ): string {
 	if ( ! $product->offer || '' === esc_url( $product->offer->url, array( 'http', 'https' ) ) ) {
 		return '<p class="pm-noshop">Tautan toko belum tersedia.</p>';
 	}
@@ -115,17 +115,17 @@ function shop_button( Product $product, string $placement, string $label = 'Cek 
 		is_singular() ? get_queried_object_id() : 0,
 		esc_attr( $placement ),
 		esc_html( $label ),
-		icon( 'out', 18 ),
+		$arrow ? icon( 'out', 18 ) : '',
 		esc_html( $product->name )
 	);
 }
 
-function verdict( Product $product ): string {
+function verdict( Product $product, bool $skip = true ): string {
 	$out = '';
 	if ( '' !== $product->pick_if ) {
 		$out .= '<p class="pm-verdict">' . dot() . '<span><strong>Pilih kalau</strong> ' . esc_html( $product->pick_if ) . '</span></p>';
 	}
-	if ( '' !== $product->skip_if ) {
+	if ( $skip && '' !== $product->skip_if ) {
 		$out .= '<p class="pm-verdict pm-verdict--skip">' . dot( false ) . '<span><strong>Lewati kalau</strong> ' . esc_html( $product->skip_if ) . '</span></p>';
 	}
 	return $out;
@@ -135,18 +135,20 @@ function sample_badge( Product $product ): string {
 	return $product->is_sample ? '<span class="pm-badge pm-badge--sample">Data contoh</span>' : '';
 }
 
-function product_card( Product $product, int $i = 0, string $heading = 'h3' ): string {
+function product_card( Product $product, int $i = 0, string $heading = 'h3', string $placement = 'kartu-produk', bool $skip = false ): string {
 	$term = first_category( $product->id );
+	$shop = $product->offer && '' !== esc_url( $product->offer->url, array( 'http', 'https' ) );
 	return sprintf(
-		'<article class="pm-card"><div class="pm-thumb pm-tone-%1$s">%2$s%3$s</div><div class="pm-card__body">%4$s<%5$s class="pm-card__title"><a href="%6$s">%7$s</a></%5$s>%8$s</div></article>',
-		tone( $i ),
+		'<article class="pm-card pm-card--product"><div class="pm-thumb">%1$s%2$s</div><div class="pm-card__body">%3$s<%4$s class="pm-card__title"><a href="%5$s">%6$s</a></%4$s>%7$s%8$s<div class="pm-card__actions"><a class="pm-btn pm-btn--soft" href="%5$s">Lihat detail<span class="screen-reader-text"> %6$s</span></a>%9$s</div></div></article>',
 		thumb( $product->id ),
 		sample_badge( $product ),
 		$term ? '<p class="pm-card__meta">' . esc_html( $term->name ) . '</p>' : '',
 		$heading,
 		esc_url( $product->permalink ),
 		esc_html( $product->name ),
-		price( $product->offer )
+		verdict( $product, $skip ),
+		price( $product->offer ),
+		$shop ? shop_button( $product, $placement, 'Cek harga', false ) : ''
 	);
 }
 

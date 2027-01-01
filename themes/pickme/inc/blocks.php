@@ -19,7 +19,6 @@ add_action(
 	'init',
 	static function (): void {
 		$text  = static fn ( string $default, string $label ): array => array( 'type' => 'string', 'default' => $default, 'label' => $label );
-		$image = static fn ( string $default ): array => array( 'type' => 'string', 'enum' => array( 'laptop', 'airfryer', 'earbuds', 'headphone', 'phone', 'ricecooker', 'lamp' ), 'default' => $default, 'label' => 'Gambar' );
 
 		$blocks = array(
 			'hero'             => array(
@@ -27,17 +26,15 @@ add_action(
 				array(
 					'judul'  => $text( 'Temukan Produk yang Tepat Sebelum Membeli.', 'Judul' ),
 					'teks'   => $text( 'Panduan cerdas, perbandingan objektif, dan rekomendasi produk untuk membantu keputusan belanjamu.', 'Teks' ),
-					'label1' => $text( 'Laptop untuk kuliah', 'Pilihan 1' ),
-					'url1'   => $text( '', 'Alamat pilihan 1' ),
-					'gambar1' => $image( 'laptop' ),
-					'label2' => $text( 'Air fryer untuk keluarga kecil', 'Pilihan 2' ),
-					'url2'   => $text( '', 'Alamat pilihan 2' ),
-					'gambar2' => $image( 'airfryer' ),
-					'label3' => $text( 'Earbuds untuk meeting online', 'Pilihan 3' ),
-					'url3'   => $text( '', 'Alamat pilihan 3' ),
-					'gambar3' => $image( 'earbuds' ),
+					'label1' => $text( 'air fryer', 'Contoh pencarian 1' ),
+					'label2' => $text( 'laptop kuliah', 'Contoh pencarian 2' ),
+					'label3' => $text( 'lampu meja', 'Contoh pencarian 3' ),
+					'foto'   => array( 'type' => 'integer', 'default' => 0, 'label' => 'ID foto pengganti dari Media (0 memakai foto bawaan)' ),
 				),
 			),
+			'finder'           => array( 'Cari yang cocok', array( 'judul' => $text( 'Cari yang cocok untukmu', 'Judul' ) ) ),
+			'doors'            => array( 'Tiga pintu masuk', array( 'judul' => $text( 'Belum tahu mulai dari mana?', 'Judul' ) ) ),
+			'promise'          => array( 'Janji kejujuran', array( 'judul' => $text( 'Kenapa pilihan di sini bisa kamu cek sendiri', 'Judul' ) ) ),
 			'categories'       => array( 'Daftar kategori', array( 'judul' => $text( 'Mulai dari kategori', 'Judul' ) ) ),
 			'editor-picks'     => array( 'Pilihan editor', array( 'judul' => $text( 'Pilihan editor', 'Judul' ) ) ),
 			'products'         => array(

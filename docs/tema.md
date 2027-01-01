@@ -4,6 +4,8 @@
 
 ## Memasang
 
+Kalau tema versi lama sudah terpasang, langkahnya sama. WordPress akan bertanya, lalu klik **Replace active with uploaded**.
+
 1. Di LocalWP, klik **Start site**, lalu **WP Admin**.
 2. Buka **Appearance, Themes, Add Theme, Upload Theme**.
 3. Pilih `pickme-tema.zip`, klik **Install Now**, lalu **Activate**. Jangan ekstrak zip-nya.
@@ -16,12 +18,17 @@
 | Buka | Hasil yang diharapkan |
 | --- | --- |
 | `pickme.local` | Header, logo, dan judul "Temukan Produk yang Tepat Sebelum Membeli." |
-| Pilihan "Air fryer untuk keluarga kecil" di homepage | Gambar di dalam huruf P berganti |
+| Homepage | Foto seseorang di sofa dengan kotak cari besar di sebelah kiri |
+| Kotak "Cari yang cocok untukmu" (setelah plugin aktif) | Pilih kategori, anggaran, dan kebutuhan, lalu muncul paling banyak 3 produk beserta alasannya |
 | `pickme.local/perbandingan/` | Judul "Bandingkan produk sebelum memilih" |
 | Ikon kaca pembesar | Kotak cari terbuka |
 | Jendela browser disempitkan | Menu berubah menjadi tombol, tidak ada yang terpotong |
 
 Produk, kategori, harga, dan tabel perbandingan baru muncul setelah plugin Pickme Core aktif dan terisi. Sampai saat itu bagian tersebut disembunyikan dari pengunjung. Saat kamu login, kotak petunjuk menjelaskan apa yang perlu diisi.
+
+## Mengganti foto homepage
+
+Buka **Appearance, Editor, Templates, Front Page**, klik bagian hero, lalu isi **ID foto pengganti** di panel kanan. ID foto terlihat di alamat browser saat kamu membuka foto itu di **Media** (angka setelah `post=` atau `item=`). Foto bawaan dibuat dengan AI, jadi orang di dalamnya bukan orang sungguhan.
 
 ## Kembali ke tampilan lama
 

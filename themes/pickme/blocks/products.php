@@ -38,5 +38,5 @@ if ( ! $products ) {
 ?>
 <section class="pm-sec">
 	<?php echo section_head( $title, $lead, 'Lihat semua produk', $link ); ?>
-	<div class="pm-grid pm-grid--4"><?php echo implode( '', array_map( product_card( ... ), $products, array_keys( $products ) ) ); ?></div>
+	<div class="pm-grid pm-grid--4"><?php echo implode( '', array_map( static fn ( Product $p, int $i ): string => product_card( $p, $i, 'h3', 'produk-' . $a['sumber'] ), $products, array_keys( $products ) ) ); ?></div>
 </section>
