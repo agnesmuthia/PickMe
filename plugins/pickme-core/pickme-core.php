@@ -2,7 +2,7 @@
 /**
  * Plugin Name:       Pickme Core
  * Description:       Data produk, tautan afiliasi, pencatatan klik, kalkulator komisi, alat menulis artikel, pemantau SEO, dan alat menumbuhkan pengunjung untuk PickMe.
- * Version:           1.2.0
+ * Version:           1.2.1
  * Requires at least: 7.0
  * Requires PHP:      8.3
  * Author:            PickMe
@@ -17,7 +17,7 @@ namespace PickMe\Core;
 
 defined( 'ABSPATH' ) || exit;
 
-const VERSION = '1.2.0';
+const VERSION = '1.2.1';
 const FILE    = __FILE__;
 const DIR     = __DIR__;
 

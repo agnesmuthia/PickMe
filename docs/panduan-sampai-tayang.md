@@ -24,7 +24,7 @@ Angka "hingga 8% + Komisi XTRA" di halaman itu adalah promosi yang berlaku sekar
 1. **Cadangkan** situs: LocalWP, klik kanan PickMe, **Export**.
 2. **Pilih 10 produk.** Harga menengah, ada Komisi XTRA, toko Mall, Star+, Star, atau Supermarket, dan kamu bisa menjelaskan siapa yang cocok. Hitung di **PickMe, Kalkulator komisi**. Catat 20 calon, lalu ambil 10 terbaik.
 3. **Isi produk** di **PickMe, Produk** sesuai panduan mengisi. Kalau datanya banyak, pakai **PickMe, Impor produk** (CSV). Hasil impor selalu draft. Kolom tautan boleh kosong dulu.
-4. **10 artikel pertama** sedang disiapkan di pekerjaan terpisah, "Tulis 10 artikel pertama PickMe". Setelah draftnya jadi, kamu memeriksanya, menambahkan pengalaman yang benar-benar kamu alami, lalu menerbitkannya.
+4. **10 artikel pertama** sudah jadi. Ikuti [daftar artikel dan langkah mengimpornya](https://claude.ai/artifact/HE4YXjePvEbKKLzFXDiCiB) dengan file `artikel-pickme.xml`. Semuanya masuk sebagai draft. Tujuh bisa terbit setelah kamu baca (terbitkan bersamaan karena saling bertautan), dan tiga perlu tiga produk dulu. Tambahkan hanya pengalaman yang benar-benar kamu alami.
 5. Lengkapi Tentang Kami, pengungkapan afiliasi, dan Kebijakan Privasi.
 6. Hapus data contoh: **PickMe, Ringkasan, Hapus data contoh**.
 
@@ -94,7 +94,7 @@ Lakukan hanya setelah hasil bagian 3 sudah kita periksa.
 10. Buka **Settings, General**: kedua alamat harus `https://ruanglulus.id/pickme`.
 11. Pasang plugin verifikasi dua langkah untuk admin, lalu hapus plugin migrasi di situs online.
 
-**Hasil yang diharapkan:** beranda, satu artikel, satu produk, dan menu Kategori terbuka di `ruanglulus.id/pickme/`, dan Ruang Lulus tetap seperti pembanding.
+**Hasil yang diharapkan:** beranda, satu artikel, satu produk, dan menu Kategori terbuka di `ruanglulus.id/pickme/`, dan Ruang Lulus tetap seperti pembanding. Klik juga satu tautan di dalam artikel: alamatnya harus `ruanglulus.id/pickme/`, bukan `pickme.local`. Plugin migrasi biasanya menggantinya sendiri saat impor **[belum dicek]**. Kalau masih `pickme.local`, kabari saya.
 
 **Kalau rusak:** pulihkan cadangan dari langkah 1 lewat **Backups**. Folder `pickme` dan databasenya bisa dihapus terpisah tanpa menyentuh situs utama.
 
@@ -132,7 +132,7 @@ Komisi baru muncul bila **orang lain** membeli, lalu melewati validasi. Tidak ad
 
 ## Yang sudah dan belum dipastikan
 
-- Sudah dicoba di situs uji: semua alat PickMe 1.2.0.
+- Sudah dicoba di situs uji: semua alat PickMe 1.2.0, dan perbaikan kecil di 1.2.1.
 - Dari sumber resmi: syarat [program Shopee Affiliate](https://help.shopee.co.id/portal/4/article/71217) (dibaca 1 Januari 2027) dan [pemasangan WordPress di Hostinger](https://docs.hostinger.com/wordpress/installing).
 - Dari sumber pihak ketiga, bisa keliru: beda program [kreator dan penjual](https://digitalskola.com/blog/digital-marketing/perbedaan-shopee-affiliate-dan-shopee-affiliate-penjual), dan alamat [program penjual](https://www.tdmteam.com/post/langkah-daftar-shopee-affiliate-bagi-seller).
 - Belum dicek: hosting-mu, letak menu di akun affiliate-mu, dan proses pindah situs di Hostinger.

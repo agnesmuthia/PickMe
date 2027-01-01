@@ -148,6 +148,8 @@ $is( 'judul baik', $check( array( 'post_title' => 'Cara memilih vacuum cleaner u
 $is( 'tanpa produk tidak perlu pengungkapan', $check( array( 'content' => $para( 'Halo.' ) ), 'disclosure' )['score'], null );
 $is( 'produk tanpa pengungkapan', $check( array( 'content' => "<!-- wp:pickme/product {\"productId\":$a} /-->" ), 'disclosure' )['score'], 20 );
 $is( 'klaim mutlak', str_contains( $check( array( 'content' => $para( 'Produk ini dijamin awet.' ) ), 'editorial' )['problems'][0]['text'], 'dijamin' ), true );
+$is( 'pastikan bukan klaim', str_contains( (string) wp_json_encode( $check( array( 'content' => $para( 'Pastikan ukurannya pas dan lihat kepastian garansi.' ) ), 'editorial' )['problems'] ), 'Klaim' ), false );
+$is( 'pastinya tetap klaim', str_contains( $check( array( 'content' => $para( 'Pastinya awet.' ) ), 'editorial' )['problems'][0]['text'], 'pasti' ), true );
 $is( 'heading melompat', count( $check( array( 'content' => '<h2>a</h2><h4>b</h4><h2>c</h2>' ), 'headings' )['problems'] ), 1 );
 
 // Membuat draft.

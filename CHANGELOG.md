@@ -1,5 +1,9 @@
 # Catatan perubahan
 
+## 1.2.1
+
+- Penilaian artikel tidak lagi menganggap kata seperti "Pastikan" sebagai klaim mutlak "pasti".
+
 ## 1.2.0
 
 - Menu baru **Tumbuhkan pengunjung**: asal pengunjung per saluran, teks siap salin untuk lima saluran, kalender 90 hari, tautan antarartikel, pemberitahuan IndexNow, dan formulir daftar email dari layanan luar.

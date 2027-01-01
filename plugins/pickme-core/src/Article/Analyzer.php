@@ -352,8 +352,8 @@ final class Analyzer {
 	private function editorial(): void {
 		$problems = array();
 		$body     = $this->text->body();
-		if ( preg_match_all( '/\b(pasti|dijamin|100%|nomor satu|paling murah|termurah|tanpa efek samping|tidak ada tandingannya)/iu', $body, $m ) ) {
-			$problems[] = array( 'mid', 'Klaim mutlak perlu bukti atau diperhalus: ' . implode( ', ', array_slice( array_unique( array_map( mb_strtolower( ... ), $m[0] ) ), 0, 4 ) ) . '.' );
+		if ( preg_match_all( '/\b(pasti|dijamin|100%|nomor satu|paling murah|termurah|tanpa efek samping|tidak ada tandingannya)(?:nya|lah)?(?![\p{L}\p{N}])/iu', $body, $m ) ) {
+			$problems[] = array( 'mid', 'Klaim mutlak perlu bukti atau diperhalus: ' . implode( ', ', array_slice( array_unique( array_map( mb_strtolower( ... ), $m[1] ) ), 0, 4 ) ) . '.' );
 		}
 		$without = count( array_filter( $this->text->images, static fn ( array $i ): bool => '' === $i['alt'] ) );
 		if ( $without ) {
