@@ -1,0 +1,16 @@
+/* Tata letak dasar. Warna dan huruf mengikuti theme. */
+.pickme-product { display: flex; flex-wrap: wrap; gap: 20px; }
+.pickme-product__media { flex: 0 1 200px; }
+.pickme-product__media img { width: 100%; height: auto; }
+.pickme-product__body { flex: 1 1 260px; min-width: 0; }
+.pickme-compare__table { width: 100%; table-layout: fixed; border-collapse: collapse; }
+.pickme-compare__table :is(th, td) { padding: 12px; text-align: left; vertical-align: top; overflow-wrap: anywhere; }
+.pickme-compare ul { margin: 0; padding-left: 1.1em; }
+.pickme-compare dd { margin: 0 0 12px; }
+.pickme-compare__unverified { font-style: italic; }
+.pickme-compare__cards { display: none; }
+@media (max-width: 720px) {
+	.pickme-compare__table { display: none; }
+	.pickme-compare__cards { display: grid; gap: 16px; }
+}
+.pickme-note { padding: 12px; border: 1px dashed currentColor; }

@@ -10,7 +10,7 @@ Repo ini ditempatkan di folder `wp-content` WordPress dan hanya berisi kode Pick
 | `themes/pickme` | Tampilan situs |
 | `docs` | Panduan dan kesepakatan data |
 
-Kebutuhan: WordPress 7.0 ke atas, PHP 8.4 ke atas (disarankan 8.5), MySQL 8 atau MariaDB 10.6 ke atas.
+Kebutuhan: WordPress 7.0 ke atas, PHP 8.3 ke atas (disarankan 8.5), MySQL 8 atau MariaDB 10.6 ke atas.
 
 Panduan pemasangan: [docs/pemasangan.md](docs/pemasangan.md). Kesepakatan data antara plugin dan theme: [docs/data.md](docs/data.md).
 
