@@ -6,6 +6,7 @@ namespace PickMe\Core\Sample;
 use PickMe\Core\Product\Details;
 use PickMe\Core\Product\Offers;
 use PickMe\Core\Product\Types;
+use PickMe\Core\Support\Site;
 
 use const PickMe\Core\DIR;
 
@@ -17,8 +18,7 @@ defined( 'ABSPATH' ) || exit;
  */
 final class Sample {
 	public static function is_available(): bool {
-		$host = (string) wp_parse_url( home_url(), PHP_URL_HOST );
-		return 'production' !== wp_get_environment_type() || 'localhost' === $host || str_ends_with( $host, '.local' ) || array() !== self::ids();
+		return Site::is_local() || array() !== self::ids();
 	}
 
 	/** @return list<int> */

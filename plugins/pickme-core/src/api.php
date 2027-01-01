@@ -62,6 +62,11 @@ function pickme_core_get_categories( bool $top_only = true ): array {
 	return Types::active_categories( $top_only );
 }
 
+/** @return list<array{term: WP_Term, children: list<WP_Term>, products: int, posts: int, is_empty: bool}> */
+function pickme_core_get_category_tree(): array {
+	return Types::tree();
+}
+
 /** @return list<int> */
 function pickme_core_get_featured_products( int $limit ): array {
 	return get_posts(

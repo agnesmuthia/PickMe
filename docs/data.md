@@ -19,6 +19,7 @@ Term meta kategori: `pickme_active` (`'1'`/`'0'`, tanpa nilai berarti aktif), `p
 - `pickme_core_get_product( int $id ): ?array` dengan kunci `id`, `name`, `url`, `image_id`, `brand`, `category`, `summary`, `pick_if`, `skip_if`, `audience` (teks), `pros`, `cons` (daftar teks), `needs` (daftar nama), `facts` (daftar `label`, `value`, `source_url`, `checked_at`, `status`: `verified|review|missing|outdated`), `alternatives` (daftar ID), `offer`, `is_sample`.
 - `offer` berisi `null` atau `id`, `price` (int atau null), `checked_at` (`Y-m-d` atau null), `is_stale`, `url`, `store_name`, `store_type`.
 - `pickme_core_get_categories( bool $top_only = true ): WP_Term[]` hanya kategori aktif, sudah berurutan.
+- `pickme_core_get_category_tree(): array` kategori utama aktif dengan kunci `term`, `children` (WP_Term[] yang aktif), `products`, `posts` (jumlah terbit), dan `is_empty`.
 - `pickme_core_get_featured_products( int $limit ): int[]` pilihan editor.
 - `pickme_core_get_popular_products( int $limit ): int[]` dan `pickme_core_get_popular_posts( int $limit ): int[]` menurut klik 30 hari terakhir. Kosong bila belum ada data.
 - `pickme_core_get_product_posts( int $product_id, int $limit = 6 ): int[]` artikel yang memuat produk.

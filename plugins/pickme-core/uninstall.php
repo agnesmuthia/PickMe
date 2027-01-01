@@ -24,6 +24,6 @@ foreach ( get_posts( array( 'post_type' => array( 'post', 'attachment' ), 'post_
 foreach ( array( 'offers', 'clicks', 'clicks_daily', 'post_products' ) as $table ) {
 	$wpdb->query( $wpdb->prepare( 'DROP TABLE IF EXISTS %i', $wpdb->prefix . 'pickme_' . $table ) );
 }
-foreach ( array( 'pickme_core_settings', 'pickme_core_db', 'pickme_core_seeded' ) as $option ) {
+foreach ( array( 'pickme_core_settings', 'pickme_core_db', 'pickme_core_seeded', 'pickme_core_version', 'pickme_core_monitor', 'pickme_core_links' ) as $option ) {
 	delete_option( $option );
 }

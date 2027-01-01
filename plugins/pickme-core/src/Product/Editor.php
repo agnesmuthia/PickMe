@@ -29,7 +29,7 @@ final class Editor {
 
 	public static function assets(): void {
 		$screen = get_current_screen();
-		if ( $screen && ( Types::PRODUCT === $screen->post_type || Types::CATEGORY === $screen->taxonomy || str_contains( $screen->id, 'pickme' ) ) ) {
+		if ( $screen && ( Types::PRODUCT === $screen->post_type || Types::CATEGORY === $screen->taxonomy || 'dashboard' === $screen->id || str_contains( $screen->id, 'pickme' ) ) ) {
 			if ( Types::CATEGORY === $screen->taxonomy ) {
 				wp_enqueue_media();
 			}

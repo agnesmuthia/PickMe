@@ -18,7 +18,7 @@ defined( 'ABSPATH' ) || exit;
 
 /** Menu PickMe di dashboard. */
 final class Menu {
-	private const string CAP = 'manage_options';
+	public const string CAP = 'manage_options';
 
 	public static function register(): void {
 		// Sebelum prioritas 10, karena menu Produk menempel ke menu ini.
@@ -37,6 +37,8 @@ final class Menu {
 
 	public static function terms_menu(): void {
 		$terms = static fn ( string $taxonomy, string $type ): string => "edit-tags.php?taxonomy=$taxonomy&post_type=$type";
+		add_submenu_page( 'pickme', 'Tulis artikel SEO', 'Tulis artikel SEO', 'edit_posts', 'pickme-studio', StudioPage::render( ... ) );
+		add_submenu_page( 'pickme', 'Pemantau SEO', 'Pemantau SEO' . MonitorPage::badge(), self::CAP, 'pickme-monitor', MonitorPage::render( ... ) );
 		add_submenu_page( 'pickme', 'Kategori', 'Kategori', 'manage_categories', $terms( Types::CATEGORY, Types::PRODUCT ) );
 		add_submenu_page( 'pickme', 'Merek', 'Merek', 'manage_categories', $terms( Types::BRAND, Types::PRODUCT ) );
 		add_submenu_page( 'pickme', 'Kebutuhan', 'Kebutuhan', 'manage_categories', $terms( Types::NEED, Types::PRODUCT ) );
@@ -59,12 +61,12 @@ final class Menu {
 		return 'Rp' . number_format( $amount, 0, ',', '.' );
 	}
 
-	private static function form( string $action, string $attrs = '' ): void {
+	public static function form( string $action, string $attrs = '' ): void {
 		printf( '<form method="post" action="%s" %s><input type="hidden" name="action" value="pickme_%s">', esc_url( admin_url( 'admin-post.php' ) ), $attrs, esc_attr( $action ) ); // phpcs:ignore WordPress.Security.EscapeOutput -- $attrs selalu teks tetap.
 		wp_nonce_field( "pickme_$action" );
 	}
 
-	private static function open( string $title, string $intro = '', string $actions = '' ): void {
+	public static function open( string $title, string $intro = '', string $actions = '' ): void {
 		echo '<div class="wrap pickme-wrap"><div class="pickme-head"><svg viewBox="0 0 132 196" width="26" height="39" aria-hidden="true"><path fill="#fff" fill-rule="evenodd" d="M8 66A58 58 0 1 1 66 124A58 58 0 0 1 31 112.25V188H8ZM31 66A35 35 0 1 0 101 66A35 35 0 1 0 31 66Z"/><circle cx="66" cy="66" r="18" fill="#14B8A6"/></svg><div><h1>' . esc_html( $title ) . '</h1>';
 		if ( '' !== $intro ) {
 			echo '<p>' . esc_html( $intro ) . '</p>';
@@ -83,7 +85,7 @@ final class Menu {
 	}
 
 	/** @param list<string> $lines */
-	private static function back( string $page, array $lines ): never {
+	public static function back( string $page, array $lines ): never {
 		set_transient( 'pickme_flash_' . get_current_user_id(), $lines, MINUTE_IN_SECONDS );
 		wp_safe_redirect( admin_url( "admin.php?page=$page" ) );
 		exit;
@@ -109,7 +111,7 @@ final class Menu {
 		global $wpdb;
 		$counts  = wp_count_posts( Types::PRODUCT );
 		$new     = admin_url( 'post-new.php?post_type=' . Types::PRODUCT );
-		$article = admin_url( 'post-new.php' );
+		$article = admin_url( 'admin.php?page=pickme-studio' );
 		self::open(
 			'Ringkasan PickMe',
 			'Lihat apa yang perlu dikerjakan hari ini.',
@@ -128,6 +130,9 @@ final class Menu {
 		echo '</div><p class="description">Klik bukan pesanan. Pesanan dan komisi yang sebenarnya hanya ada di dashboard affiliate.</p>';
 
 		self::sample_panel();
+		if ( current_user_can( self::CAP ) ) {
+			MonitorPage::summary();
+		}
 
 		echo '<h2 class="pickme-title">Yang perlu dikerjakan</h2><div class="pickme-columns">';
 		$no_offer = $wpdb->get_results( $wpdb->prepare( "SELECT p.ID, p.post_title FROM {$wpdb->posts} p WHERE p.post_type = %s AND p.post_status = 'publish' AND NOT EXISTS (SELECT 1 FROM %i o WHERE o.product_id = p.ID AND o.url <> '') ORDER BY p.post_date DESC LIMIT 6", Types::PRODUCT, Db::table( 'offers' ) ) );
@@ -421,6 +426,7 @@ final class Menu {
 			<tr><th><label for="disclosure">Kalimat pengungkapan afiliasi</label></th><td><textarea id="disclosure" name="disclosure" rows="3" class="large-text"><?php echo esc_textarea( (string) Settings::get( 'disclosure' ) ); ?></textarea></td></tr>
 			<tr><th><label for="default_cap">Batas komisi dasar per pesanan (Rp)</label></th><td><input id="default_cap" name="default_cap" value="<?php echo esc_attr( (string) Settings::get( 'default_cap' ) ); ?>"><p class="description">Rp10.000 menurut halaman bantuan Shopee per Januari 2027. Ubah bila aturannya berganti.</p></td></tr>
 			<tr><th><label for="stale_days">Harga dianggap lama setelah (hari)</label></th><td><input type="number" min="1" max="365" id="stale_days" name="stale_days" value="<?php echo esc_attr( (string) Settings::get( 'stale_days' ) ); ?>"></td></tr>
+			<tr><th>Pemantau SEO harian</th><td><label><input type="checkbox" name="monitor" value="1" <?php checked( Settings::get( 'monitor' ) ); ?>> Periksa situs dan artikel setiap hari</label></td></tr>
 			<tr><th>Saat plugin dihapus</th><td><label><input type="checkbox" name="delete_data" value="1" <?php checked( Settings::get( 'delete_data' ) ); ?>> Hapus juga semua produk, tautan, dan data klik</label><p class="description">Biarkan kosong agar data tetap aman.</p></td></tr>
 		</table>
 		<?php

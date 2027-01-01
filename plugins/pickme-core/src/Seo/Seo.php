@@ -18,10 +18,10 @@ final class Seo {
 		add_filter( 'rank_math/sitemap/entry', self::rank_math_entry( ... ), 10, 3 );
 	}
 
-	/** Produk contoh dan perbandingan rakitan pengunjung tidak masuk Google. */
+	/** Produk contoh, perbandingan rakitan pengunjung, dan kategori yang masih kosong tidak masuk Google. */
 	public static function is_hidden(): bool {
 		// phpcs:ignore WordPress.Security.NonceVerification.Recommended
-		return isset( $_GET['produk'] ) || ( is_singular() && '1' === Details::text( get_queried_object_id(), 'sample' ) );
+		return isset( $_GET['produk'] ) || ( is_tax( Types::CATEGORY ) && ! have_posts() ) || ( is_singular() && '1' === Details::text( get_queried_object_id(), 'sample' ) );
 	}
 
 	/** @param array<string, mixed> $robots @return array<string, mixed> */
