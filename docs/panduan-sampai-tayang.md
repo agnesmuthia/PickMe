@@ -4,15 +4,20 @@ Kerjakan dari atas ke bawah. Jangan lompat ke bagian hosting sebelum bagian 1 da
 
 Tanda yang dipakai: **[kamu]** hanya bisa dilakukan olehmu di akunmu. **[belum dicek]** berarti saya belum melihat layarnya, jadi kirim tangkapan layar bila berbeda.
 
-## 0. Pastikan jenis akun affiliate-mu (10 menit, lakukan dulu)
+## 0. Gabung Shopee Affiliate Program (15 menit, lakukan dulu)
 
-Dashboard yang kamu kirim beralamat `seller-affiliate.shopee.co.id`. Alamat itu disebut dipakai untuk **Program Afiliasi Penjual**. Menurut penjelasan pihak ketiga, program penjual berkaitan dengan produk dari toko sendiri. Yang dibutuhkan PickMe, yaitu mempromosikan produk toko mana pun, adalah **Shopee Affiliate Program** untuk kreator.
+PickMe mempromosikan produk toko mana pun, jadi yang dipakai adalah **Shopee Affiliate Program** (kreator). **Program Afiliasi Penjual** adalah program lain, untuk penjual. Halaman `affiliate.shopee.co.id` di akunmu masih menampilkan **Gabung Sekarang**, jadi akun yang sedang masuk tampaknya belum terdaftar di program kreator.
 
-1. **[kamu]** Buka `https://affiliate.shopee.co.id` di Chrome dengan akun Google pribadi, masuk dengan akun Shopee-mu.
-2. Kalau muncul dashboard berisi komisi dan pembuatan link untuk produk apa pun, kamu sudah terdaftar. Kalau muncul tombol daftar, berarti belum.
-3. Kirim tangkapan layarnya (tutup angka, nomor rekening, dan data pribadi).
+1. **Pilih satu akun Shopee dulu.** Akun yang kamu lihat di `affiliate.shopee.co.id` berbeda dengan akun di dashboard penjual. Pakai satu akun milikmu sendiri yang akan dipakai jangka panjang, dengan nomor HP terverifikasi. Jangan mendaftar program yang sama dengan beberapa akun.
+2. **Siapkan rekening atas namamu sendiri** untuk pencairan. Nama pendaftar harus sama dengan nama pemilik rekening.
+3. **[kamu]** Buka `https://affiliate.shopee.co.id`, cek nama akun di kanan atas, lalu klik **Gabung Sekarang**.
+4. **[kamu]** Isi formulirnya dengan data asli. Bila diminta media sosial, isi akun yang benar-benar milikmu. Alamat situs ditambahkan setelah situs tayang (langkah 6).
+5. **[kamu]** Baca syaratnya, lalu setujui sendiri. Kirim data pribadi hanya ke Shopee, jangan ke saya.
+6. Tunggu hasil pemeriksaan. Tidak ada yang bisa menjamin diterima.
 
-**Jadi, apakah kamu sudah jadi affiliator?** Kamu sudah punya akses ke sebuah dashboard affiliate, tetapi saya **belum bisa memastikan** itu program kreator. Langkah 0 menjawabnya. Angka nol itu wajar karena belum ada link yang diklik.
+**Hasil yang diharapkan:** dashboard program kreator terbuka dan kamu bisa membuat link untuk produk toko lain. Kirim tangkapan layar menu kirinya (tutup angka, nama akun, dan rekening).
+
+Angka "hingga 8% + Komisi XTRA" di halaman itu adalah promosi yang berlaku sekarang, bukan persentase tiap produk. Baca persentase asli per produk di dashboard. Komisi dasar juga tetap punya batas per pesanan.
 
 ## 1. Siapkan isi di komputer (beberapa hari)
 
@@ -55,6 +60,24 @@ Dashboard yang kamu kirim beralamat `seller-affiliate.shopee.co.id`. Alamat itu 
 - PickMe butuh **PHP 8.3 atau lebih baru**. Situs di subfolder umumnya **berbagi versi PHP** dengan situs utama, dan pemasang Hostinger dapat menggantinya saat kamu klik Install. **Kalau ruanglulus.id memakai PHP di bawah 8.3, berhenti.** Menaikkannya bisa merusak Ruang Lulus. Kita pilih jalan lain bersama, misalnya subdomain dengan PHP sendiri bila paketmu mendukung.
 - Kalau ruanglulus.id bukan situs PHP biasa, berhenti juga. Alamat `/pickme/` bisa bertabrakan dengan aplikasinya.
 
+### Latihan di komputer (disarankan, belum saya coba)
+
+Kamu punya salinan "Ruang-lulus" di LocalWP, jadi langkah subfolder bisa dilatih tanpa menyentuh hosting. Latihan ini hanya menguji cara pindah, bukan keadaan hosting.
+
+1. Di LocalWP, klik kanan **Ruang-lulus**, **Clone site**. Latihan hanya di hasil clone. Jalankan, lalu klik **Site shell**.
+2. Jalankan satu per satu (ganti `ALAMAT-CLONE` dan email-nya):
+
+```bash
+wp core download --path=pickme
+wp config create --path=pickme --dbname=pickme_latihan --dbuser=root --dbpass=root
+wp db create --path=pickme
+wp core install --path=pickme --url=http://ALAMAT-CLONE.local/pickme --title=PickMe --admin_user=latihan --admin_email=email@contoh.id
+```
+
+3. Catat kata sandi yang ditampilkan, masuk ke `/pickme/wp-admin`, lalu ikuti langkah 7 sampai 10 di bawah dengan alamat clone.
+
+**Hasil yang diharapkan:** clone Ruang Lulus normal dan PickMe terbuka di `/pickme/`. Kalau artikel di `/pickme/` menampilkan 404, ganti **Web Server** clone ke **Apache** di tab Overview, karena aturan nginx bawaan LocalWP bisa jadi tidak mengenali subfolder.
+
 ## 4. Pasang di ruanglulus.id/pickme/
 
 Lakukan hanya setelah hasil bagian 3 sudah kita periksa.
@@ -86,9 +109,9 @@ Lakukan hanya setelah hasil bagian 3 sudah kita periksa.
 
 Syarat program menyebut link hanya boleh ditaruh di media sosial dan situs yang **disetujui**. Jadi daftarkan situsnya **sebelum** memasang link.
 
-1. **[kamu]** Di `affiliate.shopee.co.id`: bila belum terdaftar, klik daftar dan isi datamu, media sosial, dan alamat `https://ruanglulus.id/pickme/`. Nama pemilik rekening harus sama dengan nama pendaftar. Bila sudah terdaftar, cari menu akun atau media promosi untuk menambahkan situs. **[belum dicek]** letak menunya.
-2. Tunggu jawaban. Tidak ada yang bisa menjamin diterima. Bila ditolak, kirim alasannya.
-3. Setelah disetujui, ambil link tiap produk: salin alamat produk di Shopee, buka **Link Khusus (Custom Link)**, tempel, beri tag/Sub ID `pickme` bila kolomnya ada, lalu buat dan salin link. **[belum dicek]** nama kolomnya.
+1. **[kamu]** Setelah diterima (langkah 0), cari di dashboard menu profil, akun, atau media promosi, lalu tambahkan `https://ruanglulus.id/pickme/`. **[belum dicek]** letaknya. Kalau tidak ada tempat menambahkan situs, tanyakan lewat **Pusat Bantuan** di kanan atas, dan jangan pasang link di situs sebelum dijawab.
+2. Tunggu persetujuan bila diminta. Bila ditolak, kirim alasannya.
+3. Ambil link tiap produk: salin alamat produk di Shopee, buka **Link Khusus (Custom Link)** di dashboard program kreator, tempel, beri Sub ID atau tag `pickme` bila ada kolomnya, lalu buat dan salin link. **[belum dicek]** nama kolomnya.
 4. Tempel di **PickMe, Tautan dan harga** atau di halaman produk. Plugin menerima alamat `shopee.co.id` (termasuk `s.shopee.co.id`) dan `shope.ee`. Kalau link-mu ditolak, kirim **nama domainnya** saja kepada saya.
 
 ## 7. Membagikan link
