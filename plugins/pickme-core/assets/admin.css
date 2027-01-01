@@ -140,3 +140,21 @@ progress::-moz-progress-bar { background: #14b8a6; }
 .pickme-tag { display: inline-block; margin-left: 6px; padding: 3px 10px; border-radius: 99px; background: #eef1f6; color: #475569; font-size: 12px; font-weight: 600; }
 .pickme-monitor { margin-top: 16px; }
 @media (max-width: 960px) { .pickme-columns--studio { grid-template-columns: 1fr; } }
+
+.pickme-tabs { display: flex; flex-wrap: wrap; gap: 8px; margin: 0 0 18px; }
+.pickme-tabs a { padding: 10px 16px; border: 1px solid var(--pm-line); border-radius: 99px; background: #fff; color: var(--pm-navy); font-weight: 600; text-decoration: none; }
+.pickme-tabs a:hover { border-color: var(--pm-blue); }
+.pickme-tabs a[aria-current] { border-color: var(--pm-navy); background: var(--pm-navy); color: #fff; }
+.pickme-caption textarea { width: 100%; }
+.pickme-caption__actions { display: flex; flex-wrap: wrap; gap: 8px; align-items: center; margin: 10px 0; }
+.pickme-task { display: grid; grid-template-columns: auto 1fr auto; gap: 14px; align-items: start; padding: 14px 0; border-top: 1px solid var(--pm-line); }
+.pickme-task:first-child { padding-top: 0; border-top: 0; }
+.pickme-task p { margin: 2px 0 4px; }
+.pickme-task.is-done strong { color: #64748b; text-decoration: line-through; }
+.pickme-check { width: 28px; height: 28px; padding: 0; border: 2px solid #94a3b8; border-radius: 8px; background: #fff; color: #fff; font-size: 16px; line-height: 1; cursor: pointer; }
+.pickme-check[aria-checked="true"] { border-color: var(--pm-teal); background: var(--pm-teal); }
+.pickme-check[aria-checked="true"]::before { content: "✓"; }
+.pickme-check:focus-visible { outline: 3px solid var(--pm-blue); outline-offset: 2px; }
+@media (max-width: 600px) { .pickme-task { grid-template-columns: auto 1fr; } .pickme-task > .button { grid-column: 2; justify-self: start; } .pickme-filter select { max-width: 100%; } }
+.pickme-filter label, .pickme-filter select { min-width: 0; max-width: 100%; }
+.pickme-wrap .pickme-caption { min-width: 0; }

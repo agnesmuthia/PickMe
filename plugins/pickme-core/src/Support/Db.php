@@ -7,10 +7,10 @@ defined( 'ABSPATH' ) || exit;
 
 /** Nama dan susunan tabel khusus. */
 final class Db {
-	private const string VERSION = '1';
+	private const string VERSION = '2';
 	private const string OPTION  = 'pickme_core_db';
 
-	public const array TABLES = array( 'offers', 'clicks', 'clicks_daily', 'post_products' );
+	public const array TABLES = array( 'offers', 'clicks', 'clicks_daily', 'visits_daily', 'post_products' );
 
 	public static function table( string $name ): string {
 		global $wpdb;
@@ -70,6 +70,14 @@ clicks int(10) unsigned NOT NULL DEFAULT 0,
 PRIMARY KEY  (day,product_id,post_id),
 KEY product_id (product_id),
 KEY post_id (post_id)
+) $charset;",
+				'CREATE TABLE ' . self::table( 'visits_daily' ) . " (
+day date NOT NULL,
+source varchar(20) NOT NULL,
+post_id bigint(20) unsigned NOT NULL DEFAULT 0,
+visits int(10) unsigned NOT NULL DEFAULT 0,
+clicks int(10) unsigned NOT NULL DEFAULT 0,
+PRIMARY KEY  (day,source,post_id)
 ) $charset;",
 				'CREATE TABLE ' . self::table( 'post_products' ) . " (
 post_id bigint(20) unsigned NOT NULL,

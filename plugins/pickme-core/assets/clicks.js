@@ -4,6 +4,13 @@
 	if ( ! url ) {
 		return;
 	}
+	const source = () => {
+		try {
+			return sessionStorage.getItem( 'pickme-asal' ) ?? '';
+		} catch {
+			return '';
+		}
+	};
 	const send = ( event ) => {
 		// auxclick juga terpicu oleh klik kanan, yang tidak membuka tautan.
 		if ( event.type === 'auxclick' && event.button !== 1 ) {
@@ -18,6 +25,7 @@
 			offer: Number( pickmeOffer ),
 			post: Number( pickmePost ) || 0,
 			placement: pickmePlacement ?? '',
+			source: source(),
 		} );
 		const data = new Blob( [ body ], { type: 'application/json' } );
 		if ( ! navigator.sendBeacon?.( url, data ) ) {

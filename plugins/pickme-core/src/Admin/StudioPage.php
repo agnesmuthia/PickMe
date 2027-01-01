@@ -42,13 +42,17 @@ final class StudioPage {
 	}
 
 	private static function form(): void {
+		// Isian awal dari Kalender 90 hari. Hanya mengisi kotak, tidak menyimpan apa pun.
+		$keyword = isset( $_GET['kata'] ) && is_string( $_GET['kata'] ) ? sanitize_text_field( wp_unslash( $_GET['kata'] ) ) : '';
+		$chosen  = sanitize_key( $_GET['jenis'] ?? '' );
+		$chosen  = isset( Templates::formats()[ $chosen ] ) ? $chosen : 'rekomendasi';
 		echo '<h3><span class="pickme-step__no">1</span> Apa yang dicari orang?</h3><div class="pickme-grid pickme-grid--two">';
-		echo '<label>Kata kunci utama<input type="text" name="keyword" required maxlength="120" placeholder="vacuum cleaner untuk rumah kecil"><span class="description">Kalimat yang akan diketik orang di Google.</span></label>';
+		printf( '<label>Kata kunci utama<input type="text" name="keyword" value="%s" required maxlength="120" placeholder="vacuum cleaner untuk rumah kecil"><span class="description">Kalimat yang akan diketik orang di Google.</span></label>', esc_attr( $keyword ) );
 		echo '<label>Kata kunci pendukung<input type="text" name="keywords" maxlength="300" placeholder="vacuum hemat listrik, vacuum ringan"><span class="description">Boleh kosong. Pisahkan dengan koma.</span></label></div>';
 
 		echo '<h3><span class="pickme-step__no">2</span> Jenis artikel</h3><div class="pickme-choices">';
 		foreach ( Templates::formats() as $key => $format ) {
-			printf( '<label class="pickme-choice"><input type="radio" name="format" value="%s" required %s><span><strong>%s</strong>%s<em>Contoh: %s</em></span></label>', esc_attr( $key ), checked( $key, 'rekomendasi', false ), esc_html( $format['label'] ), esc_html( $format['help'] ), esc_html( $format['example'] ) );
+			printf( '<label class="pickme-choice"><input type="radio" name="format" value="%s" required %s><span><strong>%s</strong>%s<em>Contoh: %s</em></span></label>', esc_attr( $key ), checked( $key, $chosen, false ), esc_html( $format['label'] ), esc_html( $format['help'] ), esc_html( $format['example'] ) );
 		}
 
 		echo '</div><h3><span class="pickme-step__no">3</span> Kategori dan produk</h3><div class="pickme-grid pickme-grid--two"><label>Kategori<select name="category"><option value="0">Pilih nanti</option>';

@@ -3,12 +3,14 @@ declare(strict_types=1);
 
 namespace PickMe\Core;
 
+use PickMe\Core\Admin\GrowthPage;
 use PickMe\Core\Admin\Menu;
 use PickMe\Core\Admin\MonitorPage;
 use PickMe\Core\Admin\StudioPage;
 use PickMe\Core\Affiliate\Clicks;
 use PickMe\Core\Article\Studio;
 use PickMe\Core\Blocks\Blocks;
+use PickMe\Core\Growth\Growth;
 use PickMe\Core\Product\CategoryFields;
 use PickMe\Core\Product\Editor;
 use PickMe\Core\Product\PostLinks;
@@ -32,12 +34,14 @@ final class Plugin {
 		Meta::register();
 		Studio::register();
 		Monitor::register();
+		Growth::register();
 		if ( is_admin() ) {
 			Editor::register();
 			CategoryFields::register();
 			Menu::register();
 			StudioPage::register();
 			MonitorPage::register();
+			GrowthPage::register();
 		}
 	}
 
@@ -68,6 +72,7 @@ final class Plugin {
 	public static function deactivate(): void {
 		wp_clear_scheduled_hook( Clicks::CRON );
 		wp_clear_scheduled_hook( Monitor::CRON );
+		wp_clear_scheduled_hook( 'pickme_core_indexnow' );
 		flush_rewrite_rules();
 	}
 }

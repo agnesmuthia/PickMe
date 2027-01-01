@@ -43,3 +43,7 @@ Tautan langsung ke `offer['url']`, tanpa pengalihan, dengan `rel="sponsored nofo
 | `pickme/disclosure` | `.pickme-disclosure` |
 
 Warna diambil dari variabel CSS theme. Plugin hanya memberi tata letak dasar.
+
+## Kunjungan per saluran
+
+Tabel `pickme_visits_daily` berisi `day`, `source`, `post_id`, `visits`, dan `clicks`. Nilai `source` ada di `src/Growth/Channel.php`. Blok `pickme-theme/newsletter` menerima `action` dan `kolom` dari **Tumbuhkan pengunjung, Daftar email** bila atributnya kosong.

@@ -1,0 +1,7 @@
+.pickme-share { display: grid; gap: 12px; margin-top: 40px; padding-top: 24px; border-top: 1px solid #dbe3ef; color: #172554; }
+.pm-sec > .pickme-share { margin-top: 0; }
+.pickme-share > div { display: flex; flex-wrap: wrap; gap: 10px; }
+.pickme-share :is(a, button) { display: inline-flex; align-items: center; min-height: 44px; padding: 0 18px; border: 1px solid #c3d0e6; border-radius: 10px; background: #fff; color: #172554; font: inherit; font-size: 15px; font-weight: 600; text-decoration: none; cursor: pointer; }
+.pickme-share :is(a, button):hover { border-color: #2563eb; color: #2563eb; }
+.pickme-share :is(a, button):focus-visible { outline: 3px solid #14b8a6; outline-offset: 2px; }
+.pickme-share [role="status"]:empty { display: none; }

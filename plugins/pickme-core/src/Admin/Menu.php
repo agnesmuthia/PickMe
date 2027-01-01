@@ -39,6 +39,7 @@ final class Menu {
 		$terms = static fn ( string $taxonomy, string $type ): string => "edit-tags.php?taxonomy=$taxonomy&post_type=$type";
 		add_submenu_page( 'pickme', 'Tulis artikel SEO', 'Tulis artikel SEO', 'edit_posts', 'pickme-studio', StudioPage::render( ... ) );
 		add_submenu_page( 'pickme', 'Pemantau SEO', 'Pemantau SEO' . MonitorPage::badge(), self::CAP, 'pickme-monitor', MonitorPage::render( ... ) );
+		add_submenu_page( 'pickme', 'Tumbuhkan pengunjung', 'Tumbuhkan pengunjung', self::CAP, 'pickme-growth', GrowthPage::render( ... ) );
 		add_submenu_page( 'pickme', 'Kategori', 'Kategori', 'manage_categories', $terms( Types::CATEGORY, Types::PRODUCT ) );
 		add_submenu_page( 'pickme', 'Merek', 'Merek', 'manage_categories', $terms( Types::BRAND, Types::PRODUCT ) );
 		add_submenu_page( 'pickme', 'Kebutuhan', 'Kebutuhan', 'manage_categories', $terms( Types::NEED, Types::PRODUCT ) );
@@ -131,6 +132,7 @@ final class Menu {
 
 		self::sample_panel();
 		if ( current_user_can( self::CAP ) ) {
+			GrowthPage::summary();
 			MonitorPage::summary();
 		}
 

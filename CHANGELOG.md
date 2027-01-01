@@ -1,5 +1,11 @@
 # Catatan perubahan
 
+## 1.2.0
+
+- Menu baru **Tumbuhkan pengunjung**: asal pengunjung per saluran, teks siap salin untuk lima saluran, kalender 90 hari, tautan antarartikel, pemberitahuan IndexNow, dan formulir daftar email dari layanan luar.
+- Tombol bagikan di bawah artikel dan produk. Bisa dimatikan.
+- Klik tombol toko kini dicatat bersama saluran asal pembaca. Tidak ada cookie, alamat IP, atau identitas yang disimpan.
+
 ## 1.1.0
 
 - Dua belas kategori utama beserta subkategorinya menyala. Tiap kategori tetap bisa disembunyikan, dan kategori kosong tidak masuk Google.

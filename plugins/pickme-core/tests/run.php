@@ -11,6 +11,11 @@ use PickMe\Core\Article\Analyzer;
 use PickMe\Core\Article\Studio;
 use PickMe\Core\Article\Templates;
 use PickMe\Core\Article\Text;
+use PickMe\Core\Growth\Calendar;
+use PickMe\Core\Growth\Channel;
+use PickMe\Core\Growth\Growth;
+use PickMe\Core\Growth\IndexNow;
+use PickMe\Core\Growth\Share;
 use PickMe\Core\Import\ProductCsv;
 use PickMe\Core\Product\Details;
 use PickMe\Core\Product\FactStatus;
@@ -198,6 +203,73 @@ $is( 'menyala berarti terjadwal', is_int( wp_next_scheduled( Monitor::CRON ) ), 
 Settings::set( 'monitor', $on );
 Monitor::schedule();
 
+// Tumbuhkan pengunjung.
+global $wpdb;
+$day  = current_time( 'Y-m-d' );
+$sum  = static fn ( string $column, int $post ): int => (int) $wpdb->get_var( $wpdb->prepare( 'SELECT SUM(%i) FROM %i WHERE day = %s AND post_id = %d', $column, Db::table( 'visits_daily' ), $day, $post ) );
+$send = static function ( string $route, array $body, string $agent ): int {
+	$request = new WP_REST_Request( 'POST', "/pickme/v1/$route" );
+	$request->set_header( 'content-type', 'application/json' );
+	$request->set_header( 'user-agent', $agent );
+	$request->set_body( (string) wp_json_encode( $body ) );
+	return rest_do_request( $request )->get_status();
+};
+$_SERVER['REMOTE_ADDR'] = 'uji-' . wp_rand();
+$is( 'kunjungan diterima', $send( 'visit', array( 'source' => 'whatsapp', 'post' => $a ), 'Mozilla/5.0' ), 204 );
+$send( 'visit', array( 'source' => 'whatsapp', 'post' => $a ), 'Googlebot/2.1' );
+$is( 'saluran karangan ditolak', $send( 'visit', array( 'source' => 'karangan', 'post' => $a ), 'Mozilla/5.0' ), 400 );
+$is( 'kunjungan robot tidak dihitung', $sum( 'visits', $a ), 1 );
+$send( 'click', array( 'offer' => Offers::for_product( $a )[0]['id'], 'post' => $a, 'source' => 'whatsapp' ), 'Mozilla/5.0' );
+$is( 'klik tercatat per saluran', (int) $wpdb->get_var( $wpdb->prepare( "SELECT clicks FROM %i WHERE day = %s AND post_id = %d AND source = 'whatsapp'", Db::table( 'visits_daily' ), $day, $a ) ), 1 );
+for ( $i = 0; $i < 30; $i++ ) {
+	$send( 'visit', array( 'source' => 'direct', 'post' => $a ), 'Mozilla/5.0' );
+}
+$is( 'kunjungan beruntun dibatasi', $sum( 'visits', $a ) <= 20, true );
+$wpdb->query( $wpdb->prepare( 'DELETE FROM %i WHERE post_id IN (%d, %d)', Db::table( 'visits_daily' ), $a, $b ) );
+foreach ( array( 'clicks', 'clicks_daily' ) as $table ) {
+	$wpdb->query( $wpdb->prepare( 'DELETE FROM %i WHERE product_id = %d', Db::table( $table ), $a ) );
+}
+
+foreach ( Channel::shareable() as $channel ) {
+	$all = implode( "\n", Share::captions( get_post( $a ), $channel ) );
+	$is( "teks {$channel->value} tanpa merek dan tautan toko", preg_match( '/shopee/i', $all ), 0 );
+	$is( "teks {$channel->value} menyebut afiliasi", str_contains( $all, 'tautan afiliasi' ), true );
+}
+$is( 'tautan bertanda saluran', str_contains( Share::captions( get_post( $a ), Channel::WhatsApp )[0], 'utm_source=whatsapp' ), true );
+Share::mark( $a, Channel::TikTok );
+$is( 'tanda sudah dibagikan', Share::shared( $a ), array( 'tiktok' => $day ) );
+
+$growth = get_option( Growth::OPTION );
+delete_option( Growth::OPTION );
+$is( 'tugas pertama', Calendar::next()[0], 'halaman' );
+Calendar::toggle( 'halaman' );
+Calendar::toggle( 'tidak-ada' );
+$is( 'tugas dicentang', array( array_keys( Calendar::done() ), 'halaman' !== Calendar::next()[0] ), array( array( 'halaman' ), true ) );
+Calendar::toggle( 'halaman' );
+$is( 'centang dibatalkan', Calendar::done(), array() );
+Growth::set( array( 'start' => '2027-02-01' ) );
+$is( 'hari ke-15', Calendar::date( 15 )->format( 'Y-m-d' ), '2027-02-15' );
+$formats = array_filter( array_column( Calendar::tasks(), 4 ), is_array( ... ) );
+$is( 'jenis artikel di kalender dikenal', array_diff( array_column( $formats, 1 ), array_keys( Templates::formats() ) ), array() );
+
+// IndexNow, dengan situs dianggap sudah tayang dan jaringan dipalsukan.
+$sent = array();
+$net  = static function ( mixed $pre, array $args, string $url ) use ( &$sent ): array {
+	$sent[] = array( $url, json_decode( $args['body'], true ) );
+	return array( 'headers' => array(), 'body' => '', 'cookies' => array(), 'response' => array( 'code' => 202, 'message' => '' ) );
+};
+$log  = get_option( IndexNow::LOG );
+add_filter( 'pre_http_request', $net, 10, 3 );
+Growth::set( array( 'indexnow' => true ) );
+wp_update_post( array( 'ID' => $a ) );
+IndexNow::send();
+$is( 'situs lokal tidak mengirim apa pun', $sent, array() );
+remove_filter( 'pre_http_request', $net );
+wp_clear_scheduled_hook( 'pickme_core_indexnow' );
+foreach ( array( Growth::OPTION => $growth, IndexNow::LOG => $log ) as $option => $old ) {
+	false === $old ? delete_option( $option ) : update_option( $option, $old );
+}
+
 // Schema.
 wp_update_post( array( 'ID' => $a, 'post_status' => 'publish' ) );
 wp_update_post( array( 'ID' => $b, 'post_status' => 'publish' ) );
@@ -256,6 +328,7 @@ $is( 'penawaran ikut terhapus', Offers::for_product( $a ), array() );
 foreach ( array( 'clicks', 'clicks_daily' ) as $table ) {
 	$wpdb->query( $wpdb->prepare( 'DELETE FROM %i WHERE product_id IN (%d, %d)', Db::table( $table ), $a, $b ) );
 }
+$wpdb->query( $wpdb->prepare( 'DELETE FROM %i WHERE post_id IN (%d, %d)', Db::table( 'visits_daily' ), $a, $b ) );
 $brand = get_term_by( 'name', 'Merek Uji', Types::BRAND );
 if ( $brand ) {
 	wp_delete_term( $brand->term_id, Types::BRAND );
