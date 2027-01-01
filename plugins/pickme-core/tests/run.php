@@ -7,15 +7,29 @@
 
 use PickMe\Core\Affiliate\Clicks;
 use PickMe\Core\Affiliate\Commission;
+use PickMe\Core\Article\Analyzer;
+use PickMe\Core\Article\Studio;
+use PickMe\Core\Article\Templates;
+use PickMe\Core\Article\Text;
+use PickMe\Core\Growth\Calendar;
+use PickMe\Core\Growth\Channel;
+use PickMe\Core\Growth\Growth;
+use PickMe\Core\Growth\IndexNow;
+use PickMe\Core\Growth\Share;
 use PickMe\Core\Import\ProductCsv;
 use PickMe\Core\Product\Details;
 use PickMe\Core\Product\FactStatus;
 use PickMe\Core\Product\Offers;
+use PickMe\Core\Product\PostLinks;
 use PickMe\Core\Product\StoreType;
 use PickMe\Core\Product\Types;
+use PickMe\Core\Seo\LinkChecker;
+use PickMe\Core\Seo\Meta;
+use PickMe\Core\Seo\Monitor;
 use PickMe\Core\Seo\Seo;
 use PickMe\Core\Support\Db;
 use PickMe\Core\Support\Parse;
+use PickMe\Core\Support\Settings;
 
 defined( 'WP_CLI' ) || exit;
 if ( 'local' !== wp_get_environment_type() ) {
@@ -109,6 +123,155 @@ $_GET = array();
 wp_delete_term( $need_1, Types::NEED );
 wp_delete_term( $need_2, Types::NEED );
 
+// Kategori.
+$hidden = (int) term_exists( 'Audio & Gaming', Types::CATEGORY, 0 )['term_id'];
+$names  = static fn (): array => array_map( static fn ( array $b ): string => html_entity_decode( $b['term']->name ), pickme_core_get_category_tree() );
+$is( 'dua belas kategori', count( $names() ), 12 );
+update_term_meta( $hidden, 'pickme_active', '0' );
+\PickMe\Core\Plugin::upgrade();
+$is( 'kategori yang disembunyikan tetap tersembunyi', in_array( 'Audio & Gaming', $names(), true ), false );
+update_option( 'pickme_core_version', '' );
+\PickMe\Core\Plugin::upgrade();
+$is( 'naik dari 1.0 menyalakan semua', count( $names() ), 12 );
+
+// Penilaian artikel.
+$check = static fn ( array $data, string $key ): array => array_column( Analyzer::run( $data )['checks'], null, 'key' )[ $key ];
+$para  = static fn ( string $text ): string => "<!-- wp:paragraph --><p>$text</p><!-- /wp:paragraph -->";
+$is( 'artikel kosong tanpa skor', Analyzer::run( array() )['score'], null );
+$text = Text::from( $para( 'Satu dua.' ) . '<h2>Judul</h2>' . $para( 'Tiga <a href="/x">empat</a> é.' ) . '<p></p><img src="a.jpg"><ul><li>lima</li></ul>' );
+$is( 'hitung kata', array( $text->words, $text->intro_words, $text->headings[0]['words'], $text->empty_parts, $text->has_list ), array( 7, 2, 4, 1, true ) );
+$is( 'gambar tanpa alt', $text->images[0]['alt'], '' );
+$is( 'kata kunci beda urutan', Text::has_words( 'Laptop kuliah terbaik', 'terbaik laptop' ), true );
+$is( 'kata kunci bukan potongan kata', Text::has_words( 'Laptopnya bagus', 'laptop' ), false );
+$is( 'judul memuat Shopee', $check( array( 'post_title' => 'Rekomendasi vacuum cleaner murah di Shopee' ), 'title' )['problems'][0]['level'], 'high' );
+$is( 'judul baik', $check( array( 'post_title' => 'Cara memilih vacuum cleaner untuk rumah kecil' ), 'title' )['score'], 100 );
+$is( 'tanpa produk tidak perlu pengungkapan', $check( array( 'content' => $para( 'Halo.' ) ), 'disclosure' )['score'], null );
+$is( 'produk tanpa pengungkapan', $check( array( 'content' => "<!-- wp:pickme/product {\"productId\":$a} /-->" ), 'disclosure' )['score'], 20 );
+$is( 'klaim mutlak', str_contains( $check( array( 'content' => $para( 'Produk ini dijamin awet.' ) ), 'editorial' )['problems'][0]['text'], 'dijamin' ), true );
+$is( 'pastikan bukan klaim', str_contains( (string) wp_json_encode( $check( array( 'content' => $para( 'Pastikan ukurannya pas dan lihat kepastian garansi.' ) ), 'editorial' )['problems'] ), 'Klaim' ), false );
+$is( 'pastinya tetap klaim', str_contains( $check( array( 'content' => $para( 'Pastinya awet.' ) ), 'editorial' )['problems'][0]['text'], 'pasti' ), true );
+$is( 'heading melompat', count( $check( array( 'content' => '<h2>a</h2><h4>b</h4><h2>c</h2>' ), 'headings' )['problems'] ), 1 );
+
+// Membuat draft.
+wp_set_current_user( 1 );
+$is( 'kata kunci wajib', is_string( Studio::create( array( 'format' => 'panduan' ) ) ), true );
+foreach ( array_keys( Templates::formats() ) as $format ) {
+	$draft  = Studio::create( array( 'keyword' => "uji panci \"$format\"", 'format' => $format, 'products' => array( $a, $b ), 'category' => $hidden ) );
+	$made[] = $draft;
+	$post   = get_post( $draft );
+	$is( "draft $format", array( $post->post_status, get_the_terms( $post, Types::FORMAT )[0]->slug, Meta::get( $draft )['keyword'] ), array( 'draft', $format, "uji panci \"$format\"" ) );
+	$is( "produk di draft $format", PostLinks::extract( parse_blocks( $post->post_content ) ), array( $a, $b ) );
+	$is( "blok utuh $format", serialize_blocks( parse_blocks( $post->post_content ) ), $post->post_content );
+	$is( "petunjuk tidak ikut terbit $format", str_contains( wp_strip_all_tags( do_blocks( $post->post_content ) ), 'Pembuka, 2 sampai 3' ), false );
+}
+$is( 'tempel artikel', substr_count( Templates::from_text( "## Judul A\nIsi <b>satu</b>.\n\n- x\n- y" ), '<li>' ), 2 );
+
+// Pemantau.
+$live   = wp_insert_post( array( 'post_type' => 'post', 'post_status' => 'publish', 'post_title' => 'Uji pantau', 'post_content' => '<p>Halo <a href="https://contoh.id/hilang">a</a> <a href="https://contoh.id/tolak">b</a> <a href="https://s.shopee.co.id/uji">c</a></p><img src="x.jpg">' ) );
+$made[] = $live;
+$asked  = array();
+$fake   = static function ( mixed $pre, array $args, string $url ) use ( &$asked ): array {
+	$asked[] = $url;
+	return array( 'headers' => array(), 'body' => '', 'cookies' => array(), 'response' => array( 'code' => str_contains( $url, 'hilang' ) ? 404 : 403, 'message' => '' ) );
+};
+$saved  = array( get_option( Monitor::OPTION ), get_option( LinkChecker::OPTION ) );
+delete_option( Monitor::OPTION );
+delete_option( LinkChecker::OPTION );
+add_filter( 'pre_http_request', $fake, 10, 3 );
+$found = Monitor::run();
+$is( 'pertama kali tanpa pembanding', $found['fixed'], null );
+$is( 'tautan rusak', array_values( array_map( static fn ( array $i ): string => $i['detail'], $found['issues']['broken_link'] ?? array() ) ), array( 'Halaman tidak ditemukan: https://contoh.id/hilang' ) );
+$is( 'tautan afiliasi tidak dibuka', array_filter( $asked, static fn ( string $u ): bool => str_contains( $u, 'shopee' ) ), array() );
+foreach ( array( 'description', 'keyword', 'image_alt', 'disclosure', 'featured_image', 'format' ) as $type ) {
+	$is( "temuan $type", isset( $found['issues'][ $type ][ $live ] ), true );
+}
+$levels = array_map( static fn ( string $t ): int => array_search( Monitor::TYPES[ $t ][0], array( 'high', 'mid', 'low' ), true ), array_keys( $found['issues'] ) );
+$order  = $levels;
+sort( $order );
+$is( 'urut dari yang penting', $levels, $order );
+Meta::save( $live, array( 'description' => 'Uji', 'keyword' => 'pantau' ) );
+$is( 'perbaikan terhitung', Monitor::run()['fixed'], 2 );
+remove_filter( 'pre_http_request', $fake );
+foreach ( array( Monitor::OPTION, LinkChecker::OPTION ) as $i => $option ) {
+	false === $saved[ $i ] ? delete_option( $option ) : update_option( $option, $saved[ $i ], false );
+}
+$on = Monitor::is_on();
+Settings::set( 'monitor', false );
+Monitor::schedule();
+$is( 'mati berarti tanpa jadwal', wp_next_scheduled( Monitor::CRON ), false );
+Settings::set( 'monitor', true );
+Monitor::schedule();
+$is( 'menyala berarti terjadwal', is_int( wp_next_scheduled( Monitor::CRON ) ), true );
+Settings::set( 'monitor', $on );
+Monitor::schedule();
+
+// Tumbuhkan pengunjung.
+global $wpdb;
+$day  = current_time( 'Y-m-d' );
+$sum  = static fn ( string $column, int $post ): int => (int) $wpdb->get_var( $wpdb->prepare( 'SELECT SUM(%i) FROM %i WHERE day = %s AND post_id = %d', $column, Db::table( 'visits_daily' ), $day, $post ) );
+$send = static function ( string $route, array $body, string $agent ): int {
+	$request = new WP_REST_Request( 'POST', "/pickme/v1/$route" );
+	$request->set_header( 'content-type', 'application/json' );
+	$request->set_header( 'user-agent', $agent );
+	$request->set_body( (string) wp_json_encode( $body ) );
+	return rest_do_request( $request )->get_status();
+};
+$_SERVER['REMOTE_ADDR'] = 'uji-' . wp_rand();
+$is( 'kunjungan diterima', $send( 'visit', array( 'source' => 'whatsapp', 'post' => $a ), 'Mozilla/5.0' ), 204 );
+$send( 'visit', array( 'source' => 'whatsapp', 'post' => $a ), 'Googlebot/2.1' );
+$is( 'saluran karangan ditolak', $send( 'visit', array( 'source' => 'karangan', 'post' => $a ), 'Mozilla/5.0' ), 400 );
+$is( 'kunjungan robot tidak dihitung', $sum( 'visits', $a ), 1 );
+$send( 'click', array( 'offer' => Offers::for_product( $a )[0]['id'], 'post' => $a, 'source' => 'whatsapp' ), 'Mozilla/5.0' );
+$is( 'klik tercatat per saluran', (int) $wpdb->get_var( $wpdb->prepare( "SELECT clicks FROM %i WHERE day = %s AND post_id = %d AND source = 'whatsapp'", Db::table( 'visits_daily' ), $day, $a ) ), 1 );
+for ( $i = 0; $i < 30; $i++ ) {
+	$send( 'visit', array( 'source' => 'direct', 'post' => $a ), 'Mozilla/5.0' );
+}
+$is( 'kunjungan beruntun dibatasi', $sum( 'visits', $a ) <= 20, true );
+$wpdb->query( $wpdb->prepare( 'DELETE FROM %i WHERE post_id IN (%d, %d)', Db::table( 'visits_daily' ), $a, $b ) );
+foreach ( array( 'clicks', 'clicks_daily' ) as $table ) {
+	$wpdb->query( $wpdb->prepare( 'DELETE FROM %i WHERE product_id = %d', Db::table( $table ), $a ) );
+}
+
+foreach ( Channel::shareable() as $channel ) {
+	$all = implode( "\n", Share::captions( get_post( $a ), $channel ) );
+	$is( "teks {$channel->value} tanpa merek dan tautan toko", preg_match( '/shopee/i', $all ), 0 );
+	$is( "teks {$channel->value} menyebut afiliasi", str_contains( $all, 'tautan afiliasi' ), true );
+}
+$is( 'tautan bertanda saluran', str_contains( Share::captions( get_post( $a ), Channel::WhatsApp )[0], 'utm_source=whatsapp' ), true );
+Share::mark( $a, Channel::TikTok );
+$is( 'tanda sudah dibagikan', Share::shared( $a ), array( 'tiktok' => $day ) );
+
+$growth = get_option( Growth::OPTION );
+delete_option( Growth::OPTION );
+$is( 'tugas pertama', Calendar::next()[0], 'halaman' );
+Calendar::toggle( 'halaman' );
+Calendar::toggle( 'tidak-ada' );
+$is( 'tugas dicentang', array( array_keys( Calendar::done() ), 'halaman' !== Calendar::next()[0] ), array( array( 'halaman' ), true ) );
+Calendar::toggle( 'halaman' );
+$is( 'centang dibatalkan', Calendar::done(), array() );
+Growth::set( array( 'start' => '2027-02-01' ) );
+$is( 'hari ke-15', Calendar::date( 15 )->format( 'Y-m-d' ), '2027-02-15' );
+$formats = array_filter( array_column( Calendar::tasks(), 4 ), is_array( ... ) );
+$is( 'jenis artikel di kalender dikenal', array_diff( array_column( $formats, 1 ), array_keys( Templates::formats() ) ), array() );
+
+// IndexNow, dengan situs dianggap sudah tayang dan jaringan dipalsukan.
+$sent = array();
+$net  = static function ( mixed $pre, array $args, string $url ) use ( &$sent ): array {
+	$sent[] = array( $url, json_decode( $args['body'], true ) );
+	return array( 'headers' => array(), 'body' => '', 'cookies' => array(), 'response' => array( 'code' => 202, 'message' => '' ) );
+};
+$log  = get_option( IndexNow::LOG );
+add_filter( 'pre_http_request', $net, 10, 3 );
+Growth::set( array( 'indexnow' => true ) );
+wp_update_post( array( 'ID' => $a ) );
+IndexNow::send();
+$is( 'situs lokal tidak mengirim apa pun', $sent, array() );
+remove_filter( 'pre_http_request', $net );
+wp_clear_scheduled_hook( 'pickme_core_indexnow' );
+foreach ( array( Growth::OPTION => $growth, IndexNow::LOG => $log ) as $option => $old ) {
+	false === $old ? delete_option( $option ) : update_option( $option, $old );
+}
+
 // Schema.
 wp_update_post( array( 'ID' => $a, 'post_status' => 'publish' ) );
 wp_update_post( array( 'ID' => $b, 'post_status' => 'publish' ) );
@@ -167,6 +330,7 @@ $is( 'penawaran ikut terhapus', Offers::for_product( $a ), array() );
 foreach ( array( 'clicks', 'clicks_daily' ) as $table ) {
 	$wpdb->query( $wpdb->prepare( 'DELETE FROM %i WHERE product_id IN (%d, %d)', Db::table( $table ), $a, $b ) );
 }
+$wpdb->query( $wpdb->prepare( 'DELETE FROM %i WHERE post_id IN (%d, %d)', Db::table( 'visits_daily' ), $a, $b ) );
 $brand = get_term_by( 'name', 'Merek Uji', Types::BRAND );
 if ( $brand ) {
 	wp_delete_term( $brand->term_id, Types::BRAND );

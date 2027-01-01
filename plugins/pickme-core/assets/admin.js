@@ -2,6 +2,49 @@
 ( () => {
 	let next = Date.now();
 
+	// Teks siap salin di Tumbuhkan pengunjung.
+	document.addEventListener( 'click', async ( { target } ) => {
+		const box = target.closest( '[data-pickme-caption]' );
+		if ( ! box ) {
+			return;
+		}
+		const area = box.querySelector( 'textarea' );
+		if ( target.matches( '[data-pickme-version]' ) ) {
+			const all = JSON.parse( box.dataset.pickmeCaption );
+			box.dataset.index = ( Number( box.dataset.index ?? 0 ) + 1 ) % all.length;
+			area.value = all[ box.dataset.index ];
+			return;
+		}
+		// Yang dikirim ke aplikasi adalah teks yang terakhir disunting.
+		const open = target.closest( '[data-pickme-open]' );
+		if ( open ) {
+			const link = new URL( open.href );
+			const name = { whatsapp: 'text', pinterest: 'description' }[ open.dataset.pickmeOpen ];
+			if ( name ) {
+				link.searchParams.set( name, area.value );
+				open.href = link.href;
+			}
+			return;
+		}
+		const isLink = target.matches( '[data-pickme-copylink]' );
+		if ( ! isLink && ! target.matches( '[data-pickme-copytext]' ) ) {
+			return;
+		}
+		const status = box.querySelector( '[role=status]' );
+		try {
+			await navigator.clipboard.writeText( isLink ? target.dataset.pickmeCopylink : area.value );
+			status.textContent = 'Disalin.';
+		} catch {
+			// Situs lokal tanpa https tidak punya akses papan klip.
+			if ( isLink ) {
+				status.textContent = target.dataset.pickmeCopylink;
+				return;
+			}
+			area.select();
+			status.textContent = document.execCommand( 'copy' ) ? 'Disalin.' : 'Tekan Ctrl+C atau Cmd+C.';
+		}
+	} );
+
 	document.addEventListener( 'click', ( event ) => {
 		const add = event.target.closest( '[data-pickme-add]' );
 		if ( add ) {

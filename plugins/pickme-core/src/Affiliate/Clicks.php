@@ -3,6 +3,8 @@ declare(strict_types=1);
 
 namespace PickMe\Core\Affiliate;
 
+use PickMe\Core\Growth\Channel;
+use PickMe\Core\Growth\Visits;
 use PickMe\Core\Product\Offers;
 use PickMe\Core\Support\Db;
 
@@ -57,6 +59,7 @@ final class Clicks {
 						'required' => true,
 					),
 					'post'      => $number,
+					'source'    => array( 'type' => 'string', 'default' => '' ),
 					'placement' => array(
 						'type'              => 'string',
 						'default'           => '',
@@ -70,7 +73,7 @@ final class Clicks {
 	public static function record( \WP_REST_Request $request ): \WP_REST_Response {
 		$done  = new \WP_REST_Response( null, 204 );
 		$agent = (string) $request->get_header( 'user_agent' );
-		if ( '' === $agent || preg_match( '/bot|crawl|spider|slurp|preview|headless|lighthouse/i', $agent ) || self::too_many() ) {
+		if ( self::is_bot( $agent ) || self::too_many( 'click' ) ) {
 			return $done;
 		}
 		$offer = Offers::find( (int) $request['offer'] );
@@ -82,6 +85,7 @@ final class Clicks {
 			$post_id = 0;
 		}
 		self::store( $offer['id'], $offer['product_id'], $post_id, (string) $request['placement'], preg_match( '/mobile|android|iphone/i', $agent ) ? 'mobile' : 'desktop' );
+		Visits::add( Channel::tryFrom( (string) $request['source'] ) ?? Channel::Direct, $post_id ?: $offer['product_id'], 'clicks' );
 		return $done;
 	}
 
@@ -109,9 +113,13 @@ final class Clicks {
 		);
 	}
 
+	public static function is_bot( string $agent ): bool {
+		return '' === $agent || 1 === preg_match( '/bot|crawl|spider|slurp|preview|headless|lighthouse/i', $agent );
+	}
+
 	/** Pembatas sederhana. Alamat IP hanya menjadi sidik acak yang hilang dalam satu menit. */
-	private static function too_many(): bool {
-		$key   = 'pickme_rate_' . substr( hash_hmac( 'sha256', (string) ( $_SERVER['REMOTE_ADDR'] ?? '' ) . gmdate( 'YmdHi' ), wp_salt( 'nonce' ) ), 0, 24 );
+	public static function too_many( string $kind ): bool {
+		$key   = "pickme_rate_{$kind}_" . substr( hash_hmac( 'sha256', (string) ( $_SERVER['REMOTE_ADDR'] ?? '' ) . gmdate( 'YmdHi' ), wp_salt( 'nonce' ) ), 0, 24 );
 		$count = (int) get_transient( $key );
 		set_transient( $key, $count + 1, MINUTE_IN_SECONDS );
 		return $count >= self::PER_MINUTE;

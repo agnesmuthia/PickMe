@@ -16,16 +16,13 @@ final class Types {
 	/** Kebutuhan awal untuk "Cari yang cocok untukmu". Admin bebas mengubahnya. */
 	private const array NEEDS = array( 'Hemat tempat', 'Hemat listrik', 'Untuk 1 sampai 2 orang', 'Untuk keluarga', 'Mudah dibersihkan', 'Mudah dibawa', 'Untuk pemula', 'Dipakai setiap hari' );
 
-	private const array FORMATS = array(
+	public const array FORMATS = array(
 		'rekomendasi'  => 'Rekomendasi',
 		'perbandingan' => 'Perbandingan',
 		'panduan'      => 'Panduan Belanja',
 		'anggaran'     => 'Sesuai Anggaran',
 		'solusi'       => 'Solusi Masalah',
 	);
-
-	/** Tiga kategori pertama yang aktif sejak awal, sesuai rencana. */
-	private const array ACTIVE = array( 'Kitchen & Dining', 'Home & Furniture', 'Home Appliances' );
 
 	private const array CATEGORIES = array(
 		'Electronics & Mobile'         => array( 'Smartphone', 'HP Android', 'iPhone', 'Tablet', 'Charger', 'Power Bank', 'Casing', 'Screen Protector', 'Aksesori Smartphone' ),
@@ -146,7 +143,7 @@ final class Types {
 				continue;
 			}
 			update_term_meta( $parent, 'pickme_order', (string) $order );
-			update_term_meta( $parent, 'pickme_active', in_array( $name, self::ACTIVE, true ) ? '1' : '0' );
+			update_term_meta( $parent, 'pickme_active', '1' );
 			foreach ( $children as $i => $child ) {
 				$id = self::ensure_term( $child, $parent );
 				if ( $id ) {
@@ -155,6 +152,48 @@ final class Types {
 			}
 		}
 		update_option( 'pickme_core_seeded', '1' );
+	}
+
+	/** Versi 1.0 hanya menyalakan tiga kategori. Dijalankan sekali saat naik ke 1.1. */
+	public static function activate_all(): void {
+		foreach ( array_keys( self::CATEGORIES ) as $name ) {
+			$term = term_exists( $name, self::CATEGORY, 0 );
+			if ( $term ) {
+				update_term_meta( (int) $term['term_id'], 'pickme_active', '1' );
+			}
+		}
+	}
+
+	/** Kategori utama dari sebuah kategori atau subkategori. */
+	public static function root( int $term_id ): int {
+		$parents = get_ancestors( $term_id, self::CATEGORY, 'taxonomy' );
+		return $parents ? (int) end( $parents ) : $term_id;
+	}
+
+	/** @return list<array{term: \WP_Term, children: list<\WP_Term>, products: int, posts: int, is_empty: bool}> */
+	public static function tree(): array {
+		global $wpdb;
+		$seen = array();
+		foreach ( $wpdb->get_results( $wpdb->prepare( "SELECT DISTINCT tt.term_id, p.ID, p.post_type FROM {$wpdb->term_relationships} r JOIN {$wpdb->term_taxonomy} tt ON tt.term_taxonomy_id = r.term_taxonomy_id JOIN {$wpdb->posts} p ON p.ID = r.object_id WHERE tt.taxonomy = %s AND p.post_status = 'publish' AND p.post_type IN ('post', %s)", self::CATEGORY, self::PRODUCT ) ) ?: array() as $row ) {
+			$seen[ self::root( (int) $row->term_id ) ][ $row->post_type ][ (int) $row->ID ] = true;
+		}
+		$terms = self::active_categories( false );
+		$tree  = array();
+		foreach ( $terms as $term ) {
+			if ( $term->parent ) {
+				continue;
+			}
+			$products = count( $seen[ $term->term_id ][ self::PRODUCT ] ?? array() );
+			$posts    = count( $seen[ $term->term_id ]['post'] ?? array() );
+			$tree[]   = array(
+				'term'     => $term,
+				'children' => array_values( array_filter( $terms, static fn ( \WP_Term $t ): bool => $t->parent === $term->term_id ) ),
+				'products' => $products,
+				'posts'    => $posts,
+				'is_empty' => 0 === $products + $posts,
+			);
+		}
+		return $tree;
 	}
 
 	public static function ensure_term( string $name, int $parent, string $taxonomy = self::CATEGORY ): int {
