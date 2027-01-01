@@ -18,6 +18,9 @@ $children = child_categories( $term );
 	<div>
 		<h1 class="pm-h1"><?php echo esc_html( $term->name ); ?></h1>
 		<?php echo '' !== $term->description ? '<p class="pm-lead">' . esc_html( $term->description ) . '</p>' : ''; ?>
+		<?php if ( is_coming_soon( $term ) ) : ?>
+		<p class="pm-note"><strong>Segera hadir.</strong> Kami masih menyiapkan produk dan panduan untuk kategori ini. <a href="<?php echo esc_url( page_url( 'kategori' ) ); ?>">Lihat kategori lain</a></p>
+		<?php endif; ?>
 		<?php if ( $children ) : ?>
 		<ul class="pm-chips"><?php foreach ( $children as $child ) { echo '<li><a href="' . esc_url( (string) get_term_link( $child ) ) . '">' . esc_html( $child->name ) . '</a></li>'; } ?></ul>
 		<?php endif; ?>

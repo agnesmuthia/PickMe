@@ -40,3 +40,7 @@ Buka **Appearance, Themes**, lalu aktifkan tema lain. Halaman dan artikel tidak 
 - Blok tema memakai awalan `pickme-theme/` dan dirender dari folder `blocks/`.
 - Tema tidak memuat JavaScript sendiri. Interaksi memakai `:has()` dan elemen formulir.
 - Huruf Plus Jakarta Sans disertakan di dalam tema (lisensi OFL).
+
+## Kategori
+
+Menu **Kategori** membuka daftar semua kategori yang aktif. Di HP daftarnya tampil di dalam menu. Kategori tanpa produk dan artikel terbit ditandai "Segera hadir", dan tanda itu hilang sendiri setelah ada isi pertama. Menyembunyikan kategori: **PickMe, Kategori**, lalu klik **Nonaktifkan**.

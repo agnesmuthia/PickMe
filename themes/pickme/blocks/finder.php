@@ -7,7 +7,7 @@ namespace PickMe\Theme;
 
 defined( 'ABSPATH' ) || exit;
 
-$terms   = active_categories();
+$terms   = array_filter( active_categories(), static fn ( \WP_Term $t ): bool => ! is_coming_soon( $t ) );
 $budgets = finder_budgets();
 $shop    = (string) get_post_type_archive_link( PRODUCT );
 if ( ! $terms || ! $budgets || '' === $shop ) {

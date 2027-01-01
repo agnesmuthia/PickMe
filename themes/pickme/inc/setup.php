@@ -159,10 +159,50 @@ if ( ! is_admin() && ! str_starts_with( get_locale(), 'id' ) ) {
 	add_filter( 'ngettext_default', static fn ( string $out, string $single ): string => '%s minute' === $single ? 'Waktu baca %s menit' : $out, 10, 2 );
 }
 
+// Menu "Kategori" membuka daftar kategori. Dipasang saat tampil, jadi daftarnya selalu ikut dashboard
+// dan tetap jalan pada menu yang sudah diedit lewat Site Editor.
+add_filter(
+	'block_core_navigation_render_inner_blocks',
+	static function ( \WP_Block_List $items ): \WP_Block_List {
+		$terms = active_categories();
+		$path  = static fn ( string $url ): string => untrailingslashit( (string) wp_parse_url( $url, PHP_URL_PATH ) );
+		$all   = $path( home_url( '/kategori' ) );
+		$link  = static fn ( array $attrs ): array => array( 'blockName' => 'core/navigation-link', 'attrs' => $attrs + array( 'kind' => 'custom' ), 'innerBlocks' => array(), 'innerHTML' => '', 'innerContent' => array() );
+		if ( ! $terms ) {
+			return $items;
+		}
+		foreach ( $items as $i => $item ) {
+			$url = (string) ( $item->parsed_block['attrs']['url'] ?? '' );
+			if ( 'core/navigation-link' !== $item->name || $path( $url ) !== $all ) {
+				continue;
+			}
+			$children = array_map(
+				static fn ( \WP_Term $t ): array => $link( array( 'label' => $t->name, 'url' => (string) get_term_link( $t ) ) + ( is_coming_soon( $t ) ? array( 'description' => 'Segera hadir' ) : array() ) ),
+				$terms
+			);
+			$children[] = $link( array( 'label' => 'Lihat semua kategori', 'url' => $url, 'className' => 'pm-nav__all' ) );
+			$items[ $i ] = new \WP_Block(
+				array(
+					'blockName'    => 'core/navigation-submenu',
+					'attrs'        => array( 'className' => 'pm-nav__cats' ) + $item->parsed_block['attrs'],
+					'innerBlocks'  => $children,
+					'innerHTML'    => '',
+					'innerContent' => array_fill( 0, count( $children ), null ),
+				),
+				array( 'showSubmenuIcon' => true ) + $item->context
+			);
+		}
+		return $items;
+	}
+);
+
 // Tandai menu yang sedang dibuka, juga untuk tautan biasa di blok Navigation.
 add_filter(
-	'render_block_core/navigation-link',
+	'render_block',
 	static function ( string $html, array $block ): string {
+		if ( ! in_array( $block['blockName'], array( 'core/navigation-link', 'core/navigation-submenu' ), true ) || str_contains( (string) ( $block['attrs']['className'] ?? '' ), 'pm-nav__all' ) ) {
+			return $html;
+		}
 		$path = static fn ( string $url ): string => untrailingslashit( (string) wp_parse_url( $url, PHP_URL_PATH ) );
 		$url  = (string) ( $block['attrs']['url'] ?? '' );
 		if ( '' === $url || is_search() || is_404() || $path( $url ) !== $path( (string) ( $_SERVER['REQUEST_URI'] ?? '' ) ) ) { // phpcs:ignore WordPress.Security

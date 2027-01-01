@@ -213,6 +213,13 @@ function active_categories(): array {
 	return function_exists( 'pickme_core_get_categories' ) ? array_values( pickme_core_get_categories( true ) ) : array();
 }
 
+/** Kategori tanpa produk dan artikel terbit, termasuk di subkategorinya. */
+function is_coming_soon( \WP_Term $term ): bool {
+	static $empty = null;
+	$empty ??= function_exists( 'pickme_core_get_category_tree' ) ? array_column( array_map( static fn ( array $row ): array => array( $row['term']->term_id, (bool) $row['is_empty'] ), pickme_core_get_category_tree() ), 1, 0 ) : array();
+	return $empty[ $term->term_id ] ?? 0 === array_sum( wp_list_pluck( array( $term, ...child_categories( $term ) ), 'count' ) );
+}
+
 /** @return list<\WP_Term> Subkategori aktif dari satu kategori. */
 function child_categories( \WP_Term $parent ): array {
 	$all = function_exists( 'pickme_core_get_categories' ) ? pickme_core_get_categories( false ) : array();
